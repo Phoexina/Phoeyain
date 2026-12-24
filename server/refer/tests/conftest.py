@@ -3,7 +3,7 @@ from zoneinfo import ZoneInfo
 
 import pytest
 
-from app.storage.repository import Repository
+from storage.repository import Repository
 
 
 @pytest.fixture
@@ -25,7 +25,7 @@ def repo(tmp_path, now):
     value.set_setting("owner_id", "mom")
     value.set_setting("bot_id", "bird")
     yield value
-    from app.storage.call_log import close
+    from storage.call_log import close
     close(value.log_dir)
 
 
@@ -34,10 +34,10 @@ def no_background_daily_extraction(monkeypatch):
     # API tests exercise explicit calls. A real-date background catch-up must not
     # consume their mocked model responses or change their historical fixtures.
     import asyncio
-    import app.web.api
+    import web.api
     async def idle(*args, **kwargs):
         await asyncio.Event().wait()
-    monkeypatch.setattr(app.web.api, 'daily_loop', idle)
+    monkeypatch.setattr(web.api, 'daily_loop', idle)
 
 
 class FakeInference:

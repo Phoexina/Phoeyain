@@ -7,4 +7,4 @@ ENV PYTHONPATH=/app/src
 RUN mkdir -p /data
 ENV PHOEYAIN_DATA_DIR=/data
 EXPOSE 8710
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8710"]
+CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8710"]

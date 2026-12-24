@@ -16,7 +16,7 @@ $env:PHOEYAIN_CHANNEL_TOKEN = Read-Host "频道令牌" -MaskInput
 按下一节配置模型，然后启动服务。
 
 ```powershell
-.\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8710
+.\.venv\Scripts\python.exe -m uvicorn main:app --host 127.0.0.1 --port 8710
 ```
 
 打开 [管理台](http://127.0.0.1:8710/) 或访问 [健康检查](http://127.0.0.1:8710/health)。同机网关地址为 `ws://127.0.0.1:8710`。跨机器部署时请使用加密隧道或 WSS，避免直接公开管理端口。
@@ -46,7 +46,7 @@ api_key_env = "MODEL_API_KEY"
 
 队列中的名称对应 `[[models]]` 的 `model`。同一模型可以用于多个队列。显式指定队列后，按从左到右的顺序尝试，只在该队列内切换。规划和正文需要工具调用能力，识图需要图片输入能力。
 
-没有 `models.toml` 时，服务读取 `PHOEYAIN_LLM_BASE_URL`、`PHOEYAIN_LLM_MODEL` 和 `PHOEYAIN_LLM_API_KEY`。未指定的队列仍受[默认选模规则](src/app/llm/routing.py)限制。要确定每个任务可使用哪些模型，请显式填写三个列表。
+没有 `models.toml` 时，服务读取 `PHOEYAIN_LLM_BASE_URL`、`PHOEYAIN_LLM_MODEL` 和 `PHOEYAIN_LLM_API_KEY`。未指定的队列仍受[默认选模规则](src/llm/routing.py)限制。要确定每个任务可使用哪些模型，请显式填写三个列表。
 
 ## 本地数据与权限
 
@@ -64,19 +64,19 @@ api_key_env = "MODEL_API_KEY"
 
 ## 代码结构
 
-启动入口为 [src/app/main.py](src/app/main.py)，HTTP 和 WebSocket 路由由 [web/api.py](src/app/web/api.py) 注册。
+启动入口为 [src/main.py](src/main.py)，HTTP 和 WebSocket 路由由 [web/api.py](src/web/api.py) 注册。
 
 | 目录 | 职责 |
 | --- | --- |
-| [src/app/core/](src/app/core/) | 配置、权限校验、定时维护与运行管理 |
-| [src/app/channels/](src/app/channels/) | 网关会话、消息解析、频道管理、官方 QQBot |
-| [src/app/bot/](src/app/bot/) | 接话规划、对话执行、工具选择、情绪与主动行为 |
-| [src/app/llm/](src/app/llm/) | 模型队列和推理请求 |
-| [src/app/prompts/](src/app/prompts/) | 人格、上下文、工具说明和提示词预览 |
-| [src/app/memory/](src/app/memory/) | 对话摘要、人物、关系、事件、知识、日记和记事本 |
-| [src/app/storage/](src/app/storage/) | SQLite 读写、会话记录、关系操作和数据导入 |
-| [src/app/media/](src/app/media/) | 图片归档、图像描述、语音和头像资源 |
-| [src/app/web/](src/app/web/) | 管理接口、请求校验和网页静态资源 |
+| [src/core/](src/core/) | 配置、权限校验、定时维护与运行管理 |
+| [src/channels/](src/channels/) | 网关会话、消息解析、频道管理、官方 QQBot |
+| [src/bot/](src/bot/) | 接话规划、对话执行、工具选择、情绪与主动行为 |
+| [src/llm/](src/llm/) | 模型队列和推理请求 |
+| [src/prompts/](src/prompts/) | 人格、上下文、工具说明和提示词预览 |
+| [src/memory/](src/memory/) | 对话摘要、人物、关系、事件、知识、日记和记事本 |
+| [src/storage/](src/storage/) | SQLite 读写、会话记录、关系操作和数据导入 |
+| [src/media/](src/media/) | 图片归档、图像描述、语音和头像资源 |
+| [src/web/](src/web/) | 管理接口、请求校验和网页静态资源 |
 | [src/messaging/](src/messaging/) | 与网关约定的消息格式和命令 |
 | [refer/](refer/) | 部署文件、配置示例、维护脚本和测试 |
 
@@ -84,4 +84,4 @@ api_key_env = "MODEL_API_KEY"
 
 安装开发依赖后，在 `server/` 运行 `.\.venv\Scripts\python.exe -m pytest -q`。测试使用临时数据库和示例资料。完整仓库还会验证服务端与 CLI 的消息协议是否兼容。
 
-部分提示词改编自 MaiBot，来源和许可见 [NOTICE](src/app/prompts/maibot_prompts/NOTICE) 与 [LICENSE](src/app/prompts/maibot_prompts/LICENSE)。
+部分提示词改编自 MaiBot，来源和许可见 [NOTICE](src/prompts/maibot_prompts/NOTICE) 与 [LICENSE](src/prompts/maibot_prompts/LICENSE)。

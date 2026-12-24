@@ -4,8 +4,8 @@ from datetime import timedelta
 
 import pytest
 
-from app.memory.daily_memory import nightly_once
-from app.storage.repository import Repository
+from memory.daily_memory import nightly_once
+from storage.repository import Repository
 from conftest import FakeInference
 from sample_data import event, setup
 from sample_data import record
@@ -156,7 +156,7 @@ def test_sleep_archives_messages_and_wakes_only_on_direct_calls(repo, now, call)
 
 
 def test_interruption_prompt_keeps_original_waker_across_channels_until_sleep(repo, now):
-    from app.prompts.context import build_messages
+    from prompts.context import build_messages
 
     waking_person=repo.user("stranger")
     repo.save_user({**waking_person, "summary":"喜欢在晚上分享照片。"}, now, expected_etag=waking_person["etag"])

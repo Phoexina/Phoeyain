@@ -1,10 +1,10 @@
 from datetime import datetime,timedelta,timezone
-from app.bot.pet import chat_sent,default_state,express,interact,is_chat_contact,restore_social,settle
+from bot.pet import chat_sent,default_state,express,interact,is_chat_contact,restore_social,settle
 import pytest
 NOW=datetime(2026,11,5,tzinfo=timezone.utc)
 
 def test_curiosity_recovery_cost_and_sleep_gap():
-    from app.bot.pet import begin_sleep, finish_sleep
+    from bot.pet import begin_sleep, finish_sleep
     state = default_state(NOW)
     state['emotion']['curiosity'] = 20
     assert settle(state,NOW+timedelta(minutes=59))['emotion']['curiosity'] == 20
@@ -25,7 +25,7 @@ def test_curiosity_recovery_cost_and_sleep_gap():
 
 @pytest.mark.parametrize('pleasure,probability', [(0,0.4),(25,0.25),(50,0.2),(75,0.25),(100,0.4)])
 def test_initiative_mood_is_symmetric_and_curiosity_scales_it(pleasure,probability):
-    from app.bot.pet import initiative_chance
+    from bot.pet import initiative_chance
     state = default_state(NOW)
     state['emotion'].update(pleasure=pleasure,curiosity=100)
     assert initiative_chance(state,NOW+timedelta(hours=1)) == pytest.approx(probability)

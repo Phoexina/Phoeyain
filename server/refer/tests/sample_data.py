@@ -1,8 +1,8 @@
-from app.storage.repository import person_ref
+from storage.repository import person_ref
 import json
-from app.channels.service import Channels
-from app.bot.companion import Companion
-from app.core.config import Settings
+from channels.service import Channels
+from bot.companion import Companion
+from core.config import Settings
 
 GROUP = "onebot:group:567890123"
 

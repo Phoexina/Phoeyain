@@ -3,8 +3,8 @@ import sqlite3
 
 import pytest
 
-from app.storage.repository import Repository
-from app.core.security import ConflictError
+from storage.repository import Repository
+from core.security import ConflictError
 
 
 def test_migration_removes_columns_preserves_pets_and_links(repo, now):

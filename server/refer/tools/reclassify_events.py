@@ -1,7 +1,7 @@
 """Apply a reviewed, content-pinned cleanup without guessing people or relations."""
 import hashlib
 
-from app.memory.event_schema import event_etag
+from memory.event_schema import event_etag
 
 
 def apply_plan(repo,plan,now):

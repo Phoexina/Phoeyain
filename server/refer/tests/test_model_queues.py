@@ -4,8 +4,8 @@ import json
 import httpx
 import pytest
 
-from app.core.config import Settings
-from app.llm.inference import BackendUnavailable, Inference, LUNA, MINI, luna_input
+from core.config import Settings
+from llm.inference import BackendUnavailable, Inference, LUNA, MINI, luna_input
 
 
 def configured(tmp_path, queues, names=("first", "second", "writer", "camera")):

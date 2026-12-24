@@ -5,9 +5,9 @@ import socket
 import httpx
 import pytest
 
-from app.bot import web_lookup
-from app.bot.companion import Companion
-from app.core.security import SecurityError
+from bot import web_lookup
+from bot.companion import Companion
+from core.security import SecurityError
 from conftest import FakeInference
 from sample_data import tool
 

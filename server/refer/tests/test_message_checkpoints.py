@@ -5,8 +5,8 @@ from datetime import timedelta
 
 import pytest
 
-from app.memory.daily_memory import daily_once, snapshot
-from app.core.security import ConflictError
+from memory.daily_memory import daily_once, snapshot
+from core.security import ConflictError
 from conftest import FakeInference
 from sample_data import GROUP, message
 
@@ -128,7 +128,7 @@ def test_next_night_uses_previous_summary_as_context_and_updates_range(repo,now)
 
 
 def test_daily_keeps_ten_recent_context_records_per_session(repo, now):
-    from app.prompts.context import build_messages
+    from prompts.context import build_messages
 
     end = now.replace(hour=22)
     private = 'qqofficial:private:owner'
@@ -161,7 +161,7 @@ def test_daily_keeps_ten_recent_context_records_per_session(repo, now):
 
 
 def test_daily_summary_retries_excess_length_and_dated_old_summary(repo, now):
-    from app.memory.conversation_memory import generate_summary
+    from memory.conversation_memory import generate_summary
 
     def output(old, new):
         return {'tool_calls':[{'id':'summary','function':{'name':'summarize_conversation',

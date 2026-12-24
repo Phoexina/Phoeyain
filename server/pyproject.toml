@@ -23,11 +23,14 @@ dev = ["pytest>=8,<9", "httpx>=0.27,<1", "zstandard==0.25.0", "Pillow==12.2.0", 
 testpaths = ["refer/tests"]
 pythonpath = ["src"]
 
+[tool.setuptools]
+py-modules = ["main"]
+
 [tool.setuptools.packages.find]
 where = ["src"]
 namespaces = false
 
 [tool.setuptools.package-data]
-"app.web" = ["static/*", "static/assets/*"]
-"app.media" = ["avatar_assets/*.png"]
-"app.prompts" = ["maibot_prompts/*"]
+"web" = ["static/*", "static/assets/*"]
+"media" = ["avatar_assets/*.png"]
+"prompts" = ["maibot_prompts/*"]

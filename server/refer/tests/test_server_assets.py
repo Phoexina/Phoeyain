@@ -2,10 +2,10 @@ import asyncio
 
 import httpx
 
-from app.bot.reply_planning import PROMPT_DIR
-from app.core.config import Settings
-from app.media.avatar import ARTWORKS
-from app.web.api import create_app
+from bot.reply_planning import PROMPT_DIR
+from core.config import Settings
+from media.avatar import ARTWORKS
+from web.api import create_app
 
 
 def test_admin_and_prompt_assets_are_independent_of_working_directory(tmp_path, monkeypatch):

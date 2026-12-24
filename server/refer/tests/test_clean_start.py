@@ -1,6 +1,6 @@
-from app.web.api import create_app
-from app.core.config import Settings
-from app.storage.repository import Repository
+from web.api import create_app
+from core.config import Settings
+from storage.repository import Repository
 
 
 def test_clean_start_creates_local_profiles_without_external_accounts(tmp_path):

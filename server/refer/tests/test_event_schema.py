@@ -3,8 +3,8 @@ import sqlite3
 
 import pytest
 
-from app.storage.repository import Repository
-from app.core.security import ConflictError
+from storage.repository import Repository
+from core.security import ConflictError
 
 
 REMOVED={'status','source','source_key','evidence','created_at','updated_at','deleted_at','version'}
@@ -52,7 +52,7 @@ def test_etag_stops_stale_edits_and_deletion_is_physical(repo,now):
 
 
 def test_legacy_migration_keeps_active_event_and_archives_deleted(tmp_path,now,monkeypatch):
-    import app.storage.repository as module
+    import storage.repository as module
     with monkeypatch.context() as patch:
         patch.setattr(module,'migrate_events',lambda repo:None)
         old=Repository(tmp_path/'legacy.db')

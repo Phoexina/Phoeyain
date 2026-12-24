@@ -1,5 +1,5 @@
 import pytest
-from app.core.security import ConflictError
+from core.security import ConflictError
 
 
 @pytest.mark.parametrize('predicate',['related_to','conflict_with','maintained_by','core_family_with'])
@@ -19,8 +19,8 @@ def test_pet_means_actual_pet_and_marital_types_are_exclusive(repo,now):
 
 def test_retired_names_are_absent_from_prompt_and_profile_guidance(repo,now):
     import json
-    from app.prompts.context import build_messages
-    from app.prompts.tool_docs import profile_tool_docs
+    from prompts.context import build_messages
+    from prompts.tool_docs import profile_tool_docs
     messages=build_messages(repo,repo.user('mom'),'web','private',now,[])
     text=json.dumps([messages,profile_tool_docs()],ensure_ascii=False)
     for predicate in ('related_to','conflict_with','maintained_by'):

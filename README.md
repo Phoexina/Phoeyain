@@ -24,4 +24,4 @@ Phoeyain 是一个具有持续身份、情绪和记忆的陪伴 AI。服务端�
 
 ## 许可
 
-客户端的许可和第三方声明见 [cli/LICENSE](cli/LICENSE) 与 [cli/NOTICE](cli/NOTICE)。服务端保留 [MaiBot 模板声明](server/src/app/prompts/maibot_prompts/NOTICE)。各组件的许可仅适用于相应内容。
+客户端的许可和第三方声明见 [cli/LICENSE](cli/LICENSE) 与 [cli/NOTICE](cli/NOTICE)。服务端保留 [MaiBot 模板声明](server/src/prompts/maibot_prompts/NOTICE)。各组件的许可仅适用于相应内容。

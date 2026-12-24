@@ -1,10 +1,10 @@
 import json
 
-from app.storage.repository import Repository
+from storage.repository import Repository
 
 
 def test_old_prose_migrates_to_event_with_both_people_and_no_loss(tmp_path, now, monkeypatch):
-    import app.storage.repository as module
+    import storage.repository as module
     with monkeypatch.context() as patch:
         patch.setattr(module, 'migrate_relationships', lambda repo: None)
         old = Repository(tmp_path / 'legacy.db')
@@ -43,7 +43,7 @@ def test_relation_pair_uniqueness_and_events_are_independent(repo, now):
 
 
 def test_pending_relationship_migration_does_not_publish_unapproved_claims(tmp_path, now, monkeypatch):
-    import app.storage.repository as module
+    import storage.repository as module
     with monkeypatch.context() as patch:
         patch.setattr(module, 'migrate_relationships', lambda repo: None)
         old = Repository(tmp_path / 'legacy.db')
