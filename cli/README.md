@@ -1,84 +1,76 @@
 # PhoeyainCli
 
-Windows x64 便携消息网关，Qt 原生托盘界面。QQ 经已安装的 SnowLuma 连接，微信经版本限定的本机适配器连接。统一消息后转发到兼容服务端，不包含 AI 或服务端业务。
+PhoeyainCli 源自 Phoeyain v2 的 Windows 桌面网关。它在本机连接 QQ 和微信，通过 WebSocket 把选定频道的消息转发给 [Phoeyain 服务端](../server/README.md)，再将回复送回对应频道。对话生成和长期记忆由服务端处理。客户端可以和服务端部署在不同机器上。
 
-## 使用
+## 功能特性
 
-只复制 **PhoeyainCli.exe**，无需安装 Python、Qt 或 .NET。首次运行在同目录生成 **PhoeyainCli.json**。主窗口提供 **连接 / QQ / 微信** 三个标签，设置直接展示，不再打开额外的连接设置窗口。
+- 在连接页查看各组件状态，选择账号，设置断线重试和登录自启。
+- 按 QQ 号、群号或微信名称查找频道。只有加入名单的群聊和联系人会接入，名单为空时不转发消息。
+- 窗口关闭后网关留在托盘。再次启动会打开已有窗口，正常运行只有一个常驻主进程。
 
-- 连接：依次展示服务端配置、QQ 账号和 SnowLuma 设置、微信账号和状态。服务端与 SnowLuma 配置分别应用。选择账号后切换对应平台，断线重试和开机自启即时保存。
-- QQ：查询群号或个人 QQ 号并添加接入名单。Snow 目录在连接页设置，自动读取管理地址、账号配置和 QQ 接口令牌；地址只读，不修改 Snow 的文件。
-- 微信：按名称查找并添加群或联系人。程序、资料目录和自身 ID 自动识别，识别失败时才显示路径配置；保留版本、身份与发送范围守卫。
+## 环境要求
 
-接入频道在点击“添加”或“移除”时保存。关闭窗口收回托盘；托盘退出排空发送、停止受管理的 Snow，再结束整个网关，QQ / 微信客户端保持登录。正常运行只有一个 PhoeyainCli 主进程。
+使用 Windows x64。运行便携版只需 `PhoeyainCli.exe`，无需单独安装 Python 或 Qt。根据要接入的平台准备本机客户端。
 
-用户配置只有 EXE 旁的 JSON，其中含凭据，请勿上传或分享。日志、内部配置、消息缓存和解压运行环境位于用户缓存目录 %LOCALAPPDATA%/PhoeyainCli。目标机器自行安装并登录 QQ、微信和 SnowLuma。
-
-## 目录
-
-运行源码在 `src/`，开发和构建资料在 `refer/`。所有命令从 `cli/` 根目录执行。
-
-[构建说明](BUILD.md) · [便携运行](PORTABLE.md) · [调试接口](DEBUG.md) · [界面设计](UI_DESIGN.md)
-
-| 路径 | 用途 |
+| 平台 | 准备工作 |
 | --- | --- |
-| src/entry.py | 程序入口，分派正常启动、自检和内部任务 |
-| src/ui/ | Qt 窗口、托盘、表单交互、图标和主题 |
-| src/bridge/ | 网关生命周期、配置持久化、频道过滤与补读、QQ / 微信适配和 Snow 管理 |
-| src/messaging/ | 统一消息与命令协议 |
-| refer/packaging/ | 唯一正式构建流程、资源清单、便携启动器 |
-| refer/tools/ | 开发环境、图标生成、便携检查、自启辅助 |
-| refer/tests/ | 隔离测试，不向真实账号发送消息 |
-| refer/examples/ | 配置示例，不含真实凭据 |
-| refer/build/ | 中间文件、检查报告和历史输出，不发布 |
-| PhoeyainCli.exe | 唯一正式发布产物 |
+| QQ | 安装并登录桌面 QQ，准备 SnowLuma 目录、管理密码和对应账号的 OneBot 正向 WebSocket 配置。 |
+| 微信 | 安装并登录桌面微信。当前适配 4.2.0.52 和 4.2.1.11 的[指定构建](src/bridge/wechat-profiles.json)，连接时还会核对 DLL。 |
 
-## 运行架构
+## 快速使用
 
-```text
-src/entry.py → src/ui/window.py → src/bridge/service.py → src/bridge/tray_worker.py → src/messaging/
-```
+1. 将 EXE 放在可写目录并启动。在「连接」页填写服务端地址和频道访问令牌，点击「测试连接」，再点击服务端区域的「应用」。同机默认地址为 `ws://127.0.0.1:8710`。跨机器连接请使用 WSS 或加密隧道。
+2. 接入 QQ 时，选择 SnowLuma 的 `runtime` 目录或其上级目录，输入管理密码，核对自动读取的地址和账号，点击「应用」。接入微信时，选择已登录的账号。开启对应平台的连接开关。
+3. 在「QQ」或「微信」页查找目标，核对名称和标识后点击「添加」。添加和移除都会立即保存。首次接入建议先选一个测试频道。
+4. 在「连接」页确认服务端和所选平台均已连接。需要停止网关时，从托盘选择「退出」。网关会等待发送完成并停止受其管理的 SnowLuma，QQ 和微信保持登录。
 
-窗口通过 `GatewayService` 在同一进程的工作线程里运行网关。关闭窗口只隐藏 UI，托盘退出时停止工作线程。界面通过 `src/bridge/connection_settings.py` 保存账号和接入名单，由 Bridge 校验账号、生成补读请求。界面不直接调用平台收发接口。
+### 本地配置与个人数据
 
-Bridge 不导入 UI 或 Qt，消息协议不依赖这两层。仅开发后台时可安装 `src/bridge/requirements-wechat.txt`（包含 QQ 依赖），仅开发 QQ 适配可安装 `src/bridge/requirements.txt`。完整桌面版另需 `src/ui/requirements.txt`，由下方脚本统一安装。
+仓库和发布包不含个人账号配置、聊天记录或登录凭据。以下是便携版首次运行后使用的默认位置。
 
-## 构建
+| 位置 | 内容 |
+| --- | --- |
+| EXE 同目录的 `PhoeyainCli.json` | 服务端地址、访问令牌、Snow 管理密码、账号选择和频道名单等。 |
+| `%LOCALAPPDATA%\PhoeyainCli\state\` | 按安装目录分开的运行配置、消息队列、状态和日志。 |
+| `%LOCALAPPDATA%\PhoeyainCli\runtime\` | 启动器解压的程序和依赖缓存。 |
 
-首次准备环境：
+**换机器时只复制 EXE。** 配置文件包含凭据，日志和状态文件可能包含账号与频道信息。请勿将这些文件提交到公开仓库或直接附在问题报告中。
+
+## 项目结构
+
+| 路径 | 职责 |
+| --- | --- |
+| [src/entry.py](src/entry.py) | 分派启动、自检和内部任务 |
+| [src/ui/](src/ui/) | Qt 窗口、托盘、频道选择、图标和主题 |
+| [src/bridge/](src/bridge/) | 连接管理、账号校验、频道过滤与补读、平台收发 |
+| [src/messaging/](src/messaging/) | 与服务端通信的消息和命令协议 |
+| [refer/packaging/](refer/packaging/) | 单文件构建脚本、资源清单和启动器 |
+| [refer/tools/](refer/tools/) | 环境准备、图标生成和便携验证 |
+| [refer/tests/](refer/tests/) | 自动化测试 |
+| [refer/examples/](refer/examples/) | 示例配置 |
+
+UI 通过 `GatewayService` 在同一进程的工作线程里运行 Bridge。Bridge 不依赖 Qt，消息协议也不依赖 UI 或 Bridge。查看运行状态和排查连接问题请参阅[本地调试接口](DEBUG.md)。
+
+## 编译构建
+
+准备 Python 3.11 或更高版本，在 `cli/` 目录打开 PowerShell。首次构建用以下命令创建虚拟环境、安装依赖并生成 `PhoeyainCli.exe`。
 
 ```powershell
-pwsh -File refer/tools/setup.ps1
+.\refer\tools\setup.ps1 -Portable
 ```
 
-正式构建只有这一个入口：
+已有完整构建环境时，直接运行 `.\refer\packaging\build.ps1`。仅开发源码可运行 `.\refer\tools\setup.ps1`，然后用 `.\.venv\Scripts\python.exe .\src\entry.py` 启动。
+
+构建脚本先生成引擎，再将引擎压缩并嵌入启动器。中间文件在 `refer/build/`，SHA-256 校验值在 `refer/build/reports/PhoeyainCli.sha256`。**只发布根目录的 EXE。**
+
+构建后可运行以下验证。便携检查会在隔离目录中启动 EXE，连接模拟服务端，检查配置更新、关闭窗口、重复启动和托盘退出。
 
 ```powershell
-pwsh -File refer/packaging/build.ps1
+.\.venv\Scripts\python.exe -m pip install "pytest>=8,<10"
+.\.venv\Scripts\python.exe -m pytest -q
+.\.venv\Scripts\python.exe .\refer\tools\check_portable.py
 ```
 
-输出项目根目录的 PhoeyainCli.exe。依赖目录、引擎、中间文件、校验值都在 refer/build/，不生成安装包或源码包，不打包个人配置与聊天数据。
+## 开源许可
 
-```powershell
-.venv/Scripts/python.exe -m pytest -q
-.venv/Scripts/python.exe refer/tools/check_portable.py
-```
-
-便携检查复制单个 EXE 到隔离目录、移除 Python 环境，连接假服务端验证同进程收发、关窗存活、重复启动和完整退出。见 [便携版](PORTABLE.md)。
-
-## 调试与兼容
-
-通过同用户、同会话命名管道检查 status、ui.snapshot、ui.render，无需接管鼠标。见 [调试接口](DEBUG.md)。
-
-微信原生适配支持 4.2.0.52 和 4.2.1.11 的指定构建。连接时校验 DLL 的 SHA-256、加载路径、原生调用入口和虚函数表。Defender 告警未核实时保留已有连接、阻止新的原生挂接，不关闭防护或恢复隔离文件。旧独立后台仍在线时不强行迁移，安全条件允许后完整退出再打开使用合并架构。
-
-Apache-2.0；第三方说明见 [NOTICE](NOTICE)。
-
-Snow 管理密码保存在 PhoeyainCli.json 的 settings.snow_password 中，输入框默认隐藏，眼睛按钮可临时显示，切页或收起后恢复隐藏；调试快照和预览仍遮蔽明文。内部连接配置只引用主配置文件，不另建 Snow 密码文件。旧版本指定过的凭据文件只作一次迁移导入，随后不再用于新版登录。单独修改密码不重启消息连接。
-
-接入频道：QQ 输入群号或个人 QQ 号，在本机查询已加入群和好友后添加；群与个人共用一个逐行名单，显示名称、号码和类型。微信在本机按名称查找群或联系人，选择后保存唯一标识。同名结果不会自动接入。不提供最近会话列表。微信程序、资料目录和自身 ID 自动识别，仅在失败时显示路径配置。
-新版收发后台按账号、频道类型和标识过滤消息、频道名单、成员查询及附件读取；未选择的频道不会上传，旧队列也会重新检查。清空表示不接入。界面会明确显示旧后台未启用过滤，旧后台暂存选择不等于隔离已生效。
-
-界面三页保持相同窗口尺寸。QQ 与微信接入名单采用全宽表格，根据可用高度自动分页。确认查询结果后点击「添加」即可接入。
-
-连接页按服务端（含配置）、QQ / Snow（含目录与管理密码）、微信的顺序展示。底栏提供断线重试和开机自启。QQ / 微信页负责查询和管理接入名单。
+客户端采用 [Apache License 2.0](LICENSE)。第三方代码来源及许可见 [NOTICE](NOTICE)。
