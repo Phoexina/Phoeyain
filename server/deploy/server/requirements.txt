@@ -1,0 +1,9 @@
+fastapi>=0.115,<1
+uvicorn[standard]>=0.32,<1
+tzdata>=2025.2
+httpx>=0.27,<1
+PyYAML>=6,<7
+websockets>=15,<18
+sherpa-onnx==1.12.40
+numpy>=1.26,<3
+pysilk-mod==1.6.4

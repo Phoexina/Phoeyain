@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "settings": {
+    "server_url": "ws://127.0.0.1:18710",
+    "server_token": "",
+    "qq_enabled": false,
+    "qq_id": "",
+    "qq_url": "ws://127.0.0.1:3001",
+    "qq_token": "",
+    "snow_directory": "",
+    "snow_api": "http://127.0.0.1:5099",
+    "snow_password": "",
+    "qq_config": "",
+    "wechat_enabled": false,
+    "wechat_exe": "",
+    "wechat_root": "",
+    "wechat_account": "",
+    "wechat_id": "",
+    "wechat_groups": "",
+    "qq_channels": [],
+    "qq_contacts": [],
+    "wechat_contacts": [],
+    "wechat_channel_names": {}
+  },
+  "retry_seconds": 30
+}

@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>语音测试频道 · Phoeyain</title>
+  <link rel="stylesheet" href="/static/voice.css">
+  <script src="/static/voice.js" defer></script>
+</head>
+<body>
+  <main>
+    <nav><a href="/">返回管理台</a></nav>
+    <h1>语音测试频道</h1>
+    <div class="controls">
+      <button id="call" type="button">接通</button>
+      <button id="mute" type="button" disabled>静音麦克风</button>
+    </div>
+    <p id="status" role="status">未接通</p>
+    <p id="speaker"></p>
+    <details>
+      <summary>声纹登记</summary>
+      <p>请本人同意后再登记。服务器只保存提取后的声纹向量。</p>
+      <form id="enroll">
+        <label for="label">称呼</label>
+        <input id="label" maxlength="24" required>
+        <button id="enroll-start" disabled>开始登记</button>
+        <button id="enroll-cancel" type="button" disabled>取消登记</button>
+      </form>
+      <div class="controls">
+        <select id="labels" aria-label="已登记声纹"></select>
+        <button id="delete" type="button" disabled>删除所选声纹</button>
+      </div>
+    </details>
+  </main>
+</body>
+</html>

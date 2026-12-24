@@ -1,0 +1,15 @@
+.venv
+.wechat-venv
+.desktop-venv
+wechat.local.json
+.git
+.pytest_cache
+**/__pycache__
+**/*.pyc
+data
+artifacts
+.env
+.env.*
+desktop.local.toml
+deploy/server/server.env
+*.log

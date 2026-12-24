@@ -1,0 +1,16 @@
+services:
+  server:
+    build:
+      context: ../..
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    env_file: server.env
+    environment:
+      PHOEYAIN_DATA_DIR: /data
+    ports:
+      - "127.0.0.1:8710:8710"
+    volumes:
+      - runtime_data:/data
+
+volumes:
+  runtime_data:

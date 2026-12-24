@@ -1,0 +1,7 @@
+-r requirements.txt
+cryptography==50.0.2
+zstandard==0.25.0
+frida==17.26.2
+pefile==2024.8.26
+Pillow==12.2.0
+imageio-ffmpeg==0.6.0

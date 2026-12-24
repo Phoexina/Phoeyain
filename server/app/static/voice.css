@@ -1,0 +1,31 @@
+:root {
+  color-scheme: light dark;
+  font-family: system-ui, sans-serif;
+}
+main {
+  max-width: 42rem;
+  margin: 2rem auto;
+  padding: 0 1rem;
+}
+.controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .75rem;
+}
+button, textarea {
+  font: inherit;
+  padding: .45rem .65rem;
+}
+textarea {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  margin: .4rem 0;
+}
+li {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin: .65rem 0;
+}
+#partial:empty { display: none; }

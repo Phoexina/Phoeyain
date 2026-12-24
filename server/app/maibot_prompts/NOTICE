@@ -1,0 +1,8 @@
+Prompt templates from Mai-with-u/MaiBot, revision b7f36825463413c47e61d44fe8a93427f6fe5a6f.
+https://github.com/Mai-with-u/MaiBot/tree/b7f36825463413c47e61d44fe8a93427f6fe5a6f/prompts/zh-CN/main/reply
+
+reply_group.prompt: group/reply_group.prompt
+expression_selector.prompt: common/maisaka_expression_selector.prompt
+
+The original templates are distributed under the accompanying GNU GPL v3 license.
+Phoeyain adapts the group opening to keep channel type out of the prompt and supplies its own verified data.

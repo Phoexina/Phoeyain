@@ -1,0 +1,28 @@
+{
+  "4.2.0.52": {
+    "sha256": "d733489eea0b62af77e1aa61ba645cd941583d2a64fb2d7572da818d285f8d84",
+    "routines": {
+      "make_text": [7351376, "555657534883ec38488d6c243048c745"],
+      "make_parameters": [62864, "554157415641545657534883ec40488d"],
+      "dispatch": [26668400, "5541565657534881ece0010000488dac"],
+      "allocate": [125224284, "40534883ec20488bd9eb0f488bcbe811"],
+      "deallocate": [125224352, "e9f3ffffffcccccc40534883ec20488d"]
+    },
+    "command_vtable": 155074792,
+    "message_vtable": 152216680,
+    "message_body": 1880
+  },
+  "4.2.1.11": {
+    "sha256": "e1d01a986b4f23288847b684e9fceb3e1bda873231ae856bb365db5d0bd02bd5",
+    "routines": {
+      "make_text": [7137136, "555657534883ec38488d6c243048c745"],
+      "make_parameters": [52320, "554157415641545657534883ec40488d"],
+      "dispatch": [26248512, "5541565657534881ecd0010000488dac"],
+      "allocate": [124915832, "40534883ec20488bd9eb0f488bcbe8f5"],
+      "deallocate": [124915900, "e9f3ffffffcccccc40534883ec20488d"]
+    },
+    "command_vtable": 155844360,
+    "message_vtable": 152962936,
+    "message_body": 1768
+  }
+}

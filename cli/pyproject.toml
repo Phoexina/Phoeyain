@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "phoeyaincli"
+version = "0.2.0"
+description = "Windows Qt tray gateway for QQ and WeChat"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+dependencies = ["websockets>=15,<18", "PySide6-Essentials==6.12.0"]
+
+[project.optional-dependencies]
+wechat = ["cryptography==50.0.2", "zstandard==0.25.0", "frida==17.26.2", "pefile==2024.8.26", "Pillow==12.2.0", "imageio-ffmpeg==0.6.0"]
+test = ["pytest>=8,<10"]
+build = ["PyInstaller==6.22.3"]
+
+[project.scripts]
+phoeyaincli-debug = "desktop_gateway.debug:main"
+
+[tool.setuptools.packages.find]
+include = ["desktop_gateway*", "messaging*", "phoeyain_cli*"]
+
+[tool.setuptools.package-data]
+phoeyain_cli = ["theme.qss", "assets/*.svg", "assets/*.png", "assets/*.ico", "assets/*.json"]
+desktop_gateway = ["*.js", "vendor/NOTICE", "vendor/replica-LICENSE"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

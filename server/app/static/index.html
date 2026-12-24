@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Phoeyain · 陪伴与记忆</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="/static/dashboard.css?v=20261119-inline-members">
+  <link rel="stylesheet" href="/static/workspace.css?v=20261128-qq-forwarded">
+  <link rel="icon" type="image/png" href="/static/assets/phoeyain.png">
+  <script src="/static/app.js?v=20261222-planning-check" defer></script>
+</head>
+<body>
+  <section id="login" class="login-box hidden">
+    <img class="login-mascot" src="/static/assets/phoeyain.png" alt=""><h1>Phoeyain</h1>
+    <p class="muted">整理记忆，维护身份与关系。</p>
+    <form id="login-form">
+      <label id="token-label">管理令牌<input id="token" type="password" autocomplete="off" placeholder="输入服务端配置的管理令牌"></label>
+      <p id="login-error" class="form-error hidden" role="alert"></p>
+      <button class="primary">进入管理台</button>
+    </form>
+    <p class="hint">本机回环访问可直接进入；远程访问需要管理令牌。</p>
+  </section>
+
+  <main id="app" class="shell hidden">
+    <aside class="sidebar">
+      <div class="brand"><img src="/static/assets/phoeyain.png" alt="" width="32" height="32"><strong>Phoeyain</strong><button id="navigation-toggle" type="button" aria-expanded="false" aria-controls="sidebar-content" aria-label="打开导航">☰</button></div>
+      <div id="sidebar-content" class="sidebar-content">
+      <nav aria-label="管理功能">
+        <button data-view="avatar"><span class="nav-icon" aria-hidden="true">◇</span><span class="nav-label">状态总览</span></button>
+        <button data-view="self"><span class="nav-icon" aria-hidden="true">✧</span><span class="nav-label">人格设定</span></button>
+        <button data-view="expressions"><span class="nav-icon" aria-hidden="true">❞</span><span class="nav-label">表达库</span></button>
+        <div class="nav-group" role="group" aria-labelledby="long-memory-heading">
+          <div id="long-memory-heading" class="nav-group-heading">长期记忆</div>
+        <button data-view="groups"><span class="nav-icon" aria-hidden="true">▦</span><span class="nav-label">频道</span><small id="count-channels" class="nav-count">—</small></button>
+        <button data-view="people"><span class="nav-icon" aria-hidden="true">♧</span><span class="nav-label">人物</span><small id="count-people" class="nav-count">—</small></button>
+        <button data-view="memories" data-collection="long" data-category="event"><span class="nav-icon" aria-hidden="true">▤</span><span class="nav-label">事件</span><small id="count-events" class="nav-count">—</small></button>
+        <button data-view="memories" data-collection="long" data-category="knowledge"><span class="nav-icon" aria-hidden="true">▧</span><span class="nav-label">知识</span><small id="count-knowledge" class="nav-count">—</small></button>
+        <button data-view="emotions"><span class="nav-icon" aria-hidden="true">♡</span><span class="nav-label">情绪</span><small id="count-emotions" class="nav-count">—</small></button>
+        <button data-view="diaries"><span class="nav-icon" aria-hidden="true">▤</span><span class="nav-label">日记</span><small id="count-diaries" class="nav-count">—</small></button>
+        <button data-view="memory-images"><span class="nav-icon" aria-hidden="true">▧</span><span class="nav-label">图片</span><small id="count-images" class="nav-count">—</small></button>
+        </div>
+        <span id="count-long" class="hidden"></span>
+        <div class="nav-group" role="group" aria-labelledby="short-memory-heading">
+          <div id="short-memory-heading" class="nav-group-heading">短期记忆</div>
+          <span id="count-short" class="hidden"></span>
+          <button data-view="conversations"><span class="nav-icon" aria-hidden="true">❞</span><span class="nav-label">聊天记录</span></button>
+          <button data-view="notebook"><span class="nav-icon" aria-hidden="true">✎</span><span class="nav-label">今日记事本</span></button>
+          <button data-view="behavior"><span class="nav-icon" aria-hidden="true">≡</span><span class="nav-label">行为日志</span></button>
+        </div>
+      </nav>
+      <div class="sidebar-maintenance" aria-label="记忆维护"><button id="refresh" class="quiet" aria-label="刷新当前页面" title="刷新当前页面">↻</button><span id="index-health" role="status">正在检查索引…</span><button id="rebuild" title="重建记忆索引；重建前会自动备份" aria-label="重建记忆索引"><span aria-hidden="true">↻</span><span class="maintenance-label">重建记忆索引</span></button></div>
+      <div class="sidebar-bottom"><div class="operator"><span class="dot online"></span><span id="actor">管理者</span></div><button id="logout" class="quiet">退出</button></div>
+      </div>
+    </aside>
+    <button id="navigation-scrim" class="navigation-scrim hidden" type="button" aria-label="关闭导航" tabindex="-1"></button>
+
+    <div class="workspace">
+
+      <section id="view-memories" class="view list-view active" aria-label="长期记忆">
+        <h1 id="memory-page-title" class="sr-only">事件</h1>
+        <div class="memory-panel memory-flat data-surface">
+          <div id="category-tabs" class="category-tabs" role="tablist" aria-label="记忆分类"></div>
+          <div class="memory-toolbar">
+            <label class="search-field"><span class="sr-only">搜索当前分类</span><input id="memory-search" type="search" placeholder="搜索记忆…" maxlength="500"></label>
+              <label>人物<select id="memory-person" aria-label="按人物筛选"><option value="">所有人物</option></select></label>
+            <label class="month-filter"><span id="date-filter-label">发生月份</span><input id="memory-date-from" type="month" aria-label="起始月份"></label>
+            <label class="month-filter">至<input id="memory-date-to" type="month" aria-label="截止月份"></label>
+
+            <button id="pending-filter" class="quick-filter hidden" aria-pressed="false">待审</button>
+            <details id="memory-filters" class="filter-menu"><summary>更多筛选<span id="filter-count"></span></summary><div class="filter-popover">
+              <label>审核<select id="memory-status" aria-label="按审核状态筛选"><option value="">全部状态</option><option value="pending">待审核</option><option value="approved">已审核</option><option value="quarantined">已隔离</option></select></label>
+              <label>条目<select id="memory-lifecycle" aria-label="按有效期筛选"></select></label>
+              <label id="memory-session-field" class="hidden">会话<select id="memory-session" aria-label="按会话筛选"><option value="">所有会话</option></select></label>
+            </div></details>
+            <div class="toolbar-actions"><button id="add-memory" class="primary">＋ 新增记忆</button></div>
+          </div>
+          <div id="memory-filter-state" class="filter-state hidden"><div id="active-filters" class="active-filters"></div><button id="clear-memory-filters" class="text-button">清除筛选</button></div>
+          <div id="memory-context" class="sr-only" role="status"></div>
+          <div id="memory-results" class="table-wrap" aria-live="polite" aria-busy="false">
+            <table id="memory-table"><thead><tr id="memory-columns"></tr></thead><tbody id="memory-body"></tbody></table>
+            <div id="memory-empty" class="empty hidden"><strong id="empty-title">还没有这类记忆</strong><p id="empty-description"></p><button id="empty-action" class="quiet">重置筛选</button></div>
+          </div>
+          <div class="pagination"><small id="memory-count"></small><div><button id="previous">上一页</button><button id="next">下一页</button></div></div>
+        </div>
+      </section>
+
+      <section id="view-self" class="view reading-view" aria-label="Phoeyain 本体与人格">
+        <h1 class="sr-only">人格设定</h1>
+        <div id="self-tabs" class="self-tabs" role="tablist" aria-label="人格设定内容">
+          <button id="self-tab-info" type="button" role="tab" aria-selected="true" aria-controls="self-pane-info" data-self-section="info">人物信息</button>
+          <button id="self-tab-rules" type="button" role="tab" aria-selected="false" aria-controls="self-pane-rules" data-self-section="rules" tabindex="-1">行为规则<span id="self-rules-draft-dot" class="hidden" aria-label="有未保存的修改"></span></button>
+          <button id="self-tab-tools" type="button" role="tab" aria-selected="false" aria-controls="self-pane-tools" data-self-section="tools" tabindex="-1">工具用法</button>
+          <button id="self-tab-mood" type="button" role="tab" aria-selected="false" aria-controls="self-pane-mood" data-self-section="mood" tabindex="-1">心情表达</button>
+          <button id="self-tab-relations" type="button" role="tab" aria-selected="false" aria-controls="self-pane-relations" data-self-section="relations" tabindex="-1">社交关系</button>
+          <button id="self-tab-events" type="button" role="tab" aria-selected="false" aria-controls="self-pane-events" data-self-section="events" tabindex="-1">相关事件</button>
+          <button id="self-tab-prompts" type="button" role="tab" aria-selected="false" aria-controls="self-pane-prompts" data-self-section="prompts" tabindex="-1">任务提示词</button>
+          <button id="self-tab-preview" type="button" role="tab" aria-selected="false" aria-controls="self-pane-preview" data-self-section="preview" tabindex="-1">拼接预览</button>
+        </div>
+        <div class="reading-body">
+        <section id="self-pane-info" class="self-pane" role="tabpanel" aria-labelledby="self-tab-info">
+          <article class="self-sheet self-information">
+            <div class="self-information-heading"><h2 id="self-records-heading">简介</h2><div id="self-identity" class="self-information-actions" aria-label="人物资料操作"></div></div>
+            <div class="self-information-content">
+              <div class="self-information-main">
+                <div id="self-records" class="self-prose"></div>
+                <section class="self-models" aria-labelledby="self-models-heading">
+                  <h3 id="self-models-heading">最近使用的模型</h3>
+                  <dl id="self-model-list"></dl>
+                </section>
+              </div>
+              <aside class="self-information-meta" aria-label="别名与账号">
+            <div class="self-detail-row"><h3>别名</h3><div id="self-aliases" class="self-aliases"></div></div>
+            <details id="self-accounts" class="self-accounts"><summary>渠道账号</summary><div id="self-account-list"></div></details>
+            </aside></div>
+          </article>
+        </section>
+        <section id="self-pane-rules" class="self-pane hidden" role="tabpanel" aria-labelledby="self-tab-rules">
+          <div class="self-section-heading self-doc-toolbar"><p>说话风格、相处原则与权限边界。</p><button id="edit-persona" class="primary" disabled>编辑规则</button></div>
+          <div id="self-rules-reading" class="self-rules-layout"><aside id="self-rule-outline" class="self-rule-outline" aria-label="规则章节"></aside><article id="self-rule-document" class="self-sheet self-rule-document"></article></div>
+          <div id="self-rule-editor" class="hidden"><label class="sr-only" for="persona">行为规则</label><textarea id="persona" rows="22" maxlength="16000" aria-label="行为规则" spellcheck="false" disabled></textarea></div>
+          <div id="self-rule-actions" class="self-rule-actions hidden"><p id="persona-save-status" class="hint" role="status"></p><div><button id="cancel-persona" type="button">取消编辑</button><button id="save-persona" type="button" class="primary" disabled>保存规则</button></div></div>
+        </section>
+        <section id="self-pane-tools" class="self-pane hidden" role="tabpanel" aria-labelledby="self-tab-tools">
+          <div class="self-section-heading self-doc-toolbar"><p>按使用场景查阅；实际可用项以本轮工具列表为准。</p></div>
+          <div class="self-rules-layout self-tool-layout"><details id="self-tool-directory" class="self-rule-outline" open><summary>工具目录</summary><nav id="self-tool-outline" aria-label="工具目录"></nav></details><article id="self-tool-usage" class="self-sheet self-tool-document"></article></div>
+        </section>
+        <section id="self-pane-mood" class="self-pane hidden" role="tabpanel" aria-labelledby="self-tab-mood">
+          <article class="self-sheet self-mood-sheet">
+            <div class="self-mood-heading"><h2>此刻心情</h2><span id="self-mood-label" class="self-identity-tag"></span></div>
+            <h3 class="self-mood-tiers-heading">对自己最新 5 条情绪表达</h3>
+            <div id="self-emotion-history" class="self-mood-history"></div>
+            <h3 class="self-mood-tiers-heading">当天自动情绪变化</h3>
+            <p id="self-emotion-day" class="muted"></p>
+            <div id="self-mood-history" class="self-mood-history"></div>
+            <p id="self-mood-history-guidance" class="muted"></p>
+            <h3 class="self-mood-tiers-heading">心情档位</h3>
+            <dl id="self-mood-tiers" class="self-mood-tiers"></dl>
+            <h3 class="self-mood-tiers-heading">好感度档位</h3>
+            <dl id="self-affinity-tiers" class="self-mood-tiers"></dl>
+          </article>
+        </section>
+        <section id="self-pane-relations" class="self-pane hidden" role="tabpanel" aria-labelledby="self-tab-relations">
+          <div class="self-section-heading"><div><h2>社交关系</h2><p>按好感度从高到低排列。</p></div><button id="self-add-relation" class="primary">＋ 添加关系</button></div><article class="self-sheet self-relations-document"><section class="self-relation-guide"><h3>人物关系与称呼</h3><ul id="self-relationship-guidance"></ul></section><div id="self-relations"></div></article>
+        </section>
+        <section id="self-pane-events" class="self-pane self-events memory-flat hidden" role="tabpanel" aria-labelledby="self-tab-events"><div class="self-section-heading"><div><h2>相关事件 <small id="self-event-total"></small></h2><p>与她有关的经历和变化。</p></div><button id="self-add-event" class="primary">＋ 添加事件</button></div><div class="table-wrap"><table><thead><tr><th>发生时间</th><th>事件</th><th>人物</th><th>可见分组</th><th>操作</th></tr></thead><tbody id="self-event-body"></tbody></table><p id="self-events-empty" class="empty hidden">尚无相关事件。</p></div><div class="pagination"><small id="self-event-count"></small><div><button id="self-event-previous">上一页</button><button id="self-event-next">下一页</button></div></div></section>
+        <section id="self-pane-prompts" class="self-pane hidden" role="tabpanel" aria-labelledby="self-tab-prompts">
+          <nav id="self-prompt-outline" class="self-prompt-outline" aria-label="提示词目录"></nav>
+          <article id="self-prompt-module" class="self-sheet self-prompt-section" aria-live="polite"></article>
+        </section>
+        <section id="self-pane-preview" class="self-pane hidden" role="tabpanel" aria-labelledby="self-tab-preview">
+          <div class="self-preview-controls">
+            <label>场景<select id="self-preview-scene"></select></label>
+            <label>模型调用<select id="self-preview-request"></select></label>
+            <span id="self-preview-draft" class="self-draft-label hidden">有未保存的规则，预览使用已保存版本</span>
+          </div>
+          <p class="muted self-preview-note">花括号标记运行时填入的数据。对话工具按无图片的首次请求展示。</p>
+          <article class="self-sheet self-preview">
+            <section class="self-prompt-section"><h3>System</h3><pre id="composed-persona" class="self-raw-text"></pre></section>
+            <div id="self-preview-messages"></div>
+            <section id="self-preview-tools" class="self-prompt-section hidden"><h3>Tools</h3><pre id="composed-tools" class="self-raw-text"></pre></section>
+          </article>
+        </section>
+        </div>
+      </section>
+
+      <section id="view-conversations" class="view reading-view" aria-label="聊天记录">
+        <h1 class="sr-only">聊天记录</h1>
+        <div class="conversation-layout">
+          <aside class="panel conversation-sessions" aria-label="选择频道"><h2>频道</h2><div id="conversation-sessions"></div></aside>
+          <div id="conversation-context" class="conversation-context" aria-live="polite">
+            <article class="panel"><p class="muted">选择一个频道，查看当前上下文。</p></article>
+          </div>
+        </div>
+      </section>
+
+      <section id="view-expressions" class="view list-view" aria-label="表达库">
+        <h1 class="sr-only">表达库</h1>
+        <div class="data-surface">
+          <div class="memory-toolbar">
+            <label>状态<select id="expression-enabled"><option value="">全部</option><option value="true">可参考</option><option value="false">已停用</option></select></label>
+            <span id="expression-count" class="muted"></span>
+          </div>
+          <div class="table-wrap"><table id="expression-list"><thead><tr><th>接话情景</th><th>表达方式</th><th scope="col"><span class="sr-only">操作</span></th></tr></thead><tbody id="expression-overview-rows" aria-live="polite"></tbody></table></div>
+          <p id="expression-empty" class="empty hidden">暂无符合条件的表达。</p>
+        </div>
+      </section>
+
+      <section id="view-notebook" class="view list-view" aria-label="今日记事本">
+        <h1 class="sr-only">今日记事本</h1>
+        <div class="data-surface">
+        <div class="memory-toolbar">
+          <label>关联人<select id="notebook-person"><option value="">全部</option></select></label>
+          <label>类型<select id="notebook-kind"><option value="">全部</option><option value="care">关心</option><option value="supervision">监督</option><option value="interaction">互动</option></select></label>
+          <span id="notebook-day" class="muted"></span>
+        </div>
+        <div class="table-wrap"><table><thead><tr><th>更新时间</th><th>关联人</th><th>类型</th><th>记事</th></tr></thead><tbody id="notebook-list" aria-live="polite"></tbody></table></div>
+        <p id="notebook-empty" class="empty hidden">今天暂无记事。只记录 记事本关联人物 的关心、监督和互动。</p>
+        </div>
+      </section>
+
+      <section id="view-emotions" class="view list-view" aria-label="情绪记忆">
+        <h1 class="sr-only">情绪</h1>
+        <div class="data-surface">
+        <div class="memory-toolbar">
+          <label>情绪对象<select id="emotion-target"><option value="">所有对象</option><option value="self">自己</option></select></label>
+          <label>情绪<select id="emotion-kind"><option value="">全部</option><option value="happy">开心</option><option value="unhappy">不开心</option></select></label>
+          <span id="emotion-count" class="muted"></span>
+        </div>
+        <div class="table-wrap"><table><thead><tr><th>时间</th><th>对象</th><th>情绪</th><th>原因</th></tr></thead><tbody id="emotion-list" aria-live="polite"></tbody></table></div>
+        <p id="emotion-empty" class="empty hidden">暂无情绪工具的成功调用记录。</p>
+        <div class="pagination"><span></span><div><button id="emotion-prev">上一页</button><button id="emotion-next">下一页</button></div></div>
+        </div>
+      </section>
+
+      <section id="view-diaries" class="view list-view" aria-label="日记">
+        <h1 class="sr-only">日记</h1>
+        <div class="data-surface">
+          <div class="list-caption"><span id="diary-count"></span></div>
+          <div id="diary-list" class="diary-list" role="region" aria-label="日记列表" aria-live="polite" tabindex="0"></div>
+          <p id="diary-empty" class="empty hidden">暂无日记。小啾会在每日整理结束前写下一篇。</p>
+          <div class="pagination hidden" id="diary-pages">
+            <span id="diary-page"></span><div><button id="diary-prev">上一页</button><button id="diary-next">下一页</button></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="view-memory-images" class="view list-view" aria-label="图片">
+        <h1 class="sr-only">图片</h1>
+        <div class="data-surface">
+          <div class="memory-toolbar memory-image-toolbar">
+            <div class="memory-image-switch" role="group" aria-label="图片分类">
+              <button type="button" data-image-source="picture" aria-pressed="true">图片</button>
+              <button type="button" data-image-source="sticker" aria-pressed="false">表情包</button>
+            </div>
+            <span id="memory-image-count" class="muted"></span>
+          </div>
+          <div class="table-wrap"><table class="memory-image-table">
+            <thead><tr><th scope="col" id="memory-image-preview-heading" class="hidden memory-image-preview">预览</th><th scope="col" id="memory-image-reaction-heading" class="hidden memory-image-reaction">情绪判断</th><th scope="col">描述</th><th scope="col">操作</th></tr></thead>
+            <tbody id="memory-image-list" aria-live="polite"></tbody>
+          </table></div>
+          <p id="memory-image-empty" class="empty hidden">暂无符合条件的图片。</p>
+          <div class="pagination hidden" id="memory-image-pages">
+            <span id="memory-image-page"></span><div><button id="memory-image-prev">上一页</button><button id="memory-image-next">下一页</button></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="view-behavior" class="view list-view" aria-label="行为日志">
+        <h1 class="sr-only">行为日志</h1>
+        <div class="data-surface">
+
+        <div class="list-caption"><span>最新 100 次调用</span><span>点击一行查看详情</span></div>
+        <div class="table-wrap behavior-table-wrap"><table id="behavior-table" class="behavior-table"><thead><tr><th>时间</th><th>触发类型</th><th>调用工具</th><th>状态与送达</th><th>日志</th></tr></thead><tbody id="behavior-list" aria-live="polite"></tbody></table></div>
+        <p id="behavior-empty" class="muted hidden">尚无 AI 调用记录。</p>
+        </div>
+      </section>
+
+      <section id="view-groups" class="view list-view" aria-label="频道">
+        <h1 class="sr-only">频道</h1>
+        <div class="data-surface">
+        <div class="qq-group-toolbar"><div id="qq-group-filters" class="people-group-buttons" role="group" aria-label="按频道所属权限组查看"></div><div class="toolbar-actions"><button id="sync-qq-groups">同步频道</button><button id="add-qq-group" class="primary">＋ 新增频道</button></div></div>
+        <p id="qq-group-sync-status" class="hint" role="status"></p>
+        <div class="table-wrap"><table id="qq-group-table"><thead><tr><th>频道名称</th><th>种类</th><th>标识</th><th>成员</th><th>所属权限组</th><th>频道概述</th><th>人物信息引入</th><th>本周期主动发言</th><th>操作</th></tr></thead><tbody id="qq-group-body"></tbody></table><p id="qq-group-empty" class="empty hidden">暂无频道。点击“同步频道”获取已加入的群，也可手动添加。</p></div>
+        </div>
+      </section>
+
+      <section id="view-people" class="view list-view" aria-label="人物">
+        <h1 class="sr-only">人物</h1>
+        <div class="data-surface">
+        <div class="people-filters"><div id="people-groups" class="people-group-buttons" role="group" aria-label="人物分组"><button type="button" data-people-group="" aria-pressed="true">全部</button><button type="button" data-people-group="管理员组" aria-pressed="false">管理员组</button><button type="button" data-people-group="亲人组" aria-pressed="false">亲人组</button><button type="button" data-people-group="亲友组" aria-pressed="false">亲友组</button><button type="button" data-people-group="同事组" aria-pressed="false">同事组</button><button type="button" data-people-group="游戏组" aria-pressed="false">游戏组</button><button type="button" data-people-group="__none" aria-pressed="false">未分组</button></div><small id="people-count" aria-live="polite"></small><div class="toolbar-actions"><button id="add-person" class="primary hidden">＋ 新增人物</button></div></div>
+        <div id="people-grid" class="people-grid"></div>
+        <div id="people-empty" class="panel empty hidden"><strong>没有找到对应人物</strong><p>试试其他姓名、别名或账号。</p></div>
+        </div>
+      </section>
+
+
+
+      <section id="view-avatar" class="view home-view" aria-label="状态总览">
+        <h1 class="sr-only">状态总览</h1>
+        <div class="home-scroll">
+          <div id="view-state" class="home-layout">
+            <article class="home-state">
+              <div class="home-state-heading"><img src="/static/assets/phoeyain.png" alt="" class="home-mascot"><div><div class="home-presence-line"><h2 id="home-presence">此刻的 Phoeyain</h2><span id="mood" class="badge">—</span></div><p id="state-activity" class="activity-line"></p></div></div>
+              <div id="meters" class="meters"></div>
+              <p id="state-needs" class="needs-line" role="status"></p>
+              <p id="initiative-status" class="hint"></p>
+            </article>
+            <article class="home-connections"><div class="home-section-heading"><h2>连接状态</h2><span id="home-connection-summary" class="muted"></span></div><ul id="home-connections" class="connection-list"></ul><dl id="runtime-facts" class="home-runtime"></dl></article>
+          </div>
+        </div>
+      </section>
+
+
+    </div>
+  </main>
+
+  <dialog id="memory-dialog" aria-labelledby="memory-title"><form id="memory-form">
+    <div class="dialog-heading"><div><small id="memory-kind-label" class="eyebrow"></small><h2 id="memory-title">编辑记忆</h2></div><button type="button" data-close="memory-dialog" class="icon-button" aria-label="关闭记忆编辑">×</button></div>
+    <p id="memory-error" class="form-error hidden" role="alert"></p>
+    <label id="knowledge-title-field" class="hidden">词条<input id="knowledge-title" maxlength="120" placeholder="概念或事物名"></label>
+    <label>详情<textarea id="memory-content" rows="8" maxlength="50000" required></textarea></label>
+    <div id="memory-classification" class="form-row"><label>所属分类<select id="edit-category"></select></label><label id="memory-subject-field">关联人物<select id="edit-subject"></select></label></div>
+    <label id="event-time-field" class="hidden">发生时间<input id="event-time" placeholder="YYYY-MM 或 YYYY-MM-DD" pattern="[0-9]{4}-[0-9]{2}(-[0-9]{2})?" maxlength="10"><small>至少精确到月，例如 2026-11；知道具体日期可填写 2026-11-06。旧事件无法确定月份时显示待补充。</small></label>
+    <fieldset id="event-participants" class="hidden"><legend>关联人物</legend><div id="participant-chips" class="participant-chips"></div><label class="sr-only" for="add-participant">添加关联人物</label><select id="add-participant"></select><small class="hint">可关联多人或宠物；不改变分享范围。</small></fieldset>
+    <fieldset id="event-access" class="hidden"><legend>可见分组（可多选）</legend><label><input id="event-public" type="checkbox">公开</label><label><input type="checkbox" data-event-access value="亲人组">亲人组</label><label><input type="checkbox" data-event-access value="亲友组">亲友组</label><label><input type="checkbox" data-event-access value="同事组">同事组</label><label><input type="checkbox" data-event-access value="游戏组">游戏组</label><p class="hint">管理员组始终可见，无需勾选。全选四组等同公开；不选分组则仅管理员可见。</p></fieldset>
+    <div class="form-row"><label>审核状态<select id="edit-status"><option value="approved">已审核，可用于回忆</option><option value="pending">待审核</option><option value="quarantined">已隔离，不用于回忆</option></select></label><label>分享范围<select id="edit-visibility"><option value="private">私密</option><option value="session">仅指定会话</option><option value="public">允许在群聊使用</option></select></label></div>
+    <label id="expiry-field" class="hidden">保留至<input id="edit-expiry" type="datetime-local"><small>按当前设备时区显示。到期后自动退出短期上下文。</small></label>
+    <label id="session-field" class="hidden">指定会话<select id="edit-session"></select></label>
+    <details class="source-details"><summary>来源与修订记录</summary><p id="memory-meta" class="hint"></p><button type="button" id="load-revisions" class="quiet">加载历史版本</button><div id="revision-list"></div></details>
+    <div class="dialog-actions"><span class="spacer"></span><button type="button" data-close="memory-dialog">取消</button><button id="memory-save" class="primary">保存记忆</button></div>
+  </form></dialog>
+
+  <dialog id="qq-group-dialog" aria-labelledby="qq-group-title"><form id="qq-group-form">
+    <div class="dialog-heading"><h2 id="qq-group-title">频道</h2><button type="button" data-close="qq-group-dialog" class="icon-button" aria-label="关闭频道编辑">×</button></div>
+    <p id="qq-group-error" class="form-error hidden" role="alert"></p>
+    <label id="channel-id-label">标识<input id="qq-group-id" inputmode="numeric" pattern="[1-9][0-9]{4,11}" maxlength="12" required></label>
+    <label>频道名称<input id="qq-group-name" maxlength="80" placeholder="可填写便于识别的名称"></label>
+    <label>所属权限组（单选）<select id="qq-group-permission" required></select></label>
+    <label>频道概述<textarea id="qq-group-overview" rows="4" maxlength="500" placeholder="填写这个频道平时聊什么，供 Phoeyain 交流时参考。"></textarea></label>
+    <label>人物信息引入范围<select id="qq-group-speaker-mode"><option value="speakers">仅引入发言人</option><option value="members">引入全部群组成员</option></select><small class="hint">两种方式均包含被提及的人物；全部成员只加载群内已建档的人物资料。</small></label>
+    <label>每日主动发言上限<input id="qq-group-initiative-limit" type="number" min="0" max="99" step="1" required>
+      <small class="hint">长期整理完成时换期。填 0 关闭。在该频道开始一轮主动发言时计一次。</small></label>
+    <div class="dialog-actions"><button type="button" data-close="qq-group-dialog">取消</button><button class="primary">保存频道</button></div>
+  </form></dialog>
+
+  <dialog id="channel-members-dialog" aria-labelledby="channel-members-title">
+    <div class="dialog-heading"><h2 id="channel-members-title">频道成员</h2><button type="button" data-close="channel-members-dialog" class="icon-button" aria-label="关闭成员名单">×</button></div>
+    <p id="channel-members-status" class="hint" role="status"></p>
+    <div id="channel-members-table" class="hidden">
+      <table><thead><tr><th scope="col">人物档案</th><th scope="col" id="channel-member-account">渠道账号</th></tr></thead><tbody id="channel-members-body"></tbody></table>
+    </div>
+  </dialog>
+
+  <dialog id="person-dialog" aria-labelledby="person-title"><form id="person-form">
+    <div class="dialog-heading"><h2 id="person-title">人物资料</h2><button type="button" data-close="person-dialog" class="icon-button" aria-label="关闭人物编辑">×</button></div>
+    <p id="person-error" class="form-error hidden" role="alert"></p>
+    <label>常用名<input id="person-name" maxlength="80" placeholder="人物的主要显示名称"></label>
+    <section class="alias-editor" aria-labelledby="person-alias-label" aria-describedby="person-alias-hint">
+      <div class="alias-editor-heading">
+        <h3 id="person-alias-label">别名</h3>
+        <button type="button" id="add-person-alias" class="quiet">＋ 添加别名</button>
+      </div>
+      <div id="person-aliases" class="alias-list"></div>
+      <p id="person-alias-hint" class="hint">可粘贴多行，每行一个别名。</p>
+    </section>
+    <label>类型<select id="person-type"><option value="person">人物</option><option value="pet">宠物</option></select></label>
+    <label>好感度（0～100）<input id="person-affinity" type="number" min="0" max="100" step="1" value="50" required></label>
+    <fieldset id="person-groups"><legend>权限组</legend><label><input type="checkbox" value="管理员组">管理员组</label><label><input type="checkbox" value="亲人组">亲人组</label><label><input type="checkbox" value="亲友组">亲友组</label><label><input type="checkbox" value="同事组">同事组</label><label><input type="checkbox" value="游戏组">游戏组</label><p class="hint">管理员组资料随每轮对话载入。宠物分组用于资料归类。</p></fieldset><label>简介<textarea id="person-summary" rows="10" maxlength="4000"></textarea></label>
+    <div class="subheading"><h3>已验证的渠道账号</h3><button type="button" id="add-account" class="quiet">＋ 添加账号</button></div><div id="person-accounts"></div>
+    <div class="dialog-actions"><button type="button" data-close="person-dialog">取消</button><button class="primary">保存人物资料</button></div>
+  </form></dialog>
+
+  <dialog id="relation-dialog" aria-labelledby="relation-title"><form id="relation-form">
+    <div class="dialog-heading"><h2 id="relation-title">添加社交关系</h2><button type="button" data-close="relation-dialog" class="icon-button" aria-label="关闭关系编辑">×</button></div>
+    <p id="relation-error" class="form-error hidden" role="alert"></p>
+    <div class="relation-direction"><label>谁<select id="relation-subject" required></select></label><button type="button" id="swap-relation" class="icon-button" aria-label="交换关系方向">⇄</button><label>与谁<select id="relation-object" required></select></label></div>
+    <label>关系类型<select id="relation-type"><option value="mother_of">是对方的妈妈</option><option value="father_of">是对方的爸爸</option><option value="created_by">由对方创造</option><option value="social_calls_as">对对方的专属称呼</option><option value="partner_of">与对方是伴侣（恋爱中）</option><option value="spouse_of">与对方是配偶（已婚）</option><option value="maternal_grandmother_of">是对方的姥姥</option><option value="maternal_grandfather_of">是对方的姥爷</option><option value="elder_sister_of">是对方的姐姐</option><option value="real_family_role_of">现实亲属关系</option><option value="owns_pet">饲养对方（宠物）</option><option value="coworker_of">与对方是同事</option><option value="primary_school_classmate_of">与对方是小学同学</option><option value="university_classmate_of">与对方是大学同学</option><option value="university_roommate_of">与对方是大学室友</option><option value="friend_of">与对方是朋友</option><option value="game_partner_of">与对方是游戏 CP</option><option value="close_friend_of">与对方是闺蜜</option><option value="__custom">自定义关系类型</option></select></label>
+    <label id="custom-relation-field" class="hidden">自定义类型<input id="relation-custom" pattern="[a-z_]{1,60}" maxlength="60" placeholder="小写英文与下划线，例如 friend_of"></label>
+    <label>专属称呼<input id="relation-text" maxlength="200" placeholder="填写两人之间的特定叫法，可留空"></label>
+    <p class="hint">表示上方“谁”如何称呼“与谁”，仅用于这两个人之间，不改变人物身份或权限。</p>
+    <p id="relation-preview" class="relation-preview" aria-live="polite"></p>
+    <div class="dialog-actions"><button type="button" data-close="relation-dialog">取消</button><button class="primary">保存关系</button></div>
+  </form></dialog>
+
+  <dialog id="behavior-dialog" aria-labelledby="behavior-detail-title">
+    <header class="behavior-dialog-header">
+      <div><h2 id="behavior-detail-title">调用详情</h2><p id="behavior-detail-meta" class="muted"></p></div>
+      <div class="behavior-dialog-actions">
+        <a id="behavior-detail-download" download>下载完整日志</a>
+        <button type="button" id="behavior-detail-close" class="icon-button" aria-label="关闭调用详情" autofocus>×</button>
+      </div>
+    </header>
+    <div id="behavior-detail-body" tabindex="0" aria-label="调用过程"></div>
+  </dialog>
+  <dialog id="prompt-edit-dialog" aria-labelledby="prompt-edit-title">
+    <form id="prompt-edit-form">
+      <div class="dialog-heading"><h2 id="prompt-edit-title"></h2><button id="prompt-edit-close" class="icon-button" type="button" aria-label="关闭提示词编辑">×</button></div>
+      <label for="prompt-edit-text">提示词正文</label>
+      <textarea id="prompt-edit-text" rows="14" maxlength="32000" required></textarea>
+      <p id="prompt-edit-fields" class="muted"></p>
+      <p id="prompt-edit-status" class="form-error" role="status"></p>
+      <div class="dialog-actions"><button id="prompt-edit-reset" type="button">恢复默认</button><button id="prompt-edit-save" class="primary" type="submit">保存</button></div>
+    </form>
+  </dialog>
+  <dialog id="expression-edit-dialog" aria-labelledby="expression-edit-title">
+    <div class="dialog-heading">
+      <h2 id="expression-edit-title"></h2>
+      <button id="expression-edit-close" class="icon-button" type="button" aria-label="关闭情景编辑">×</button>
+    </div>
+    <div class="table-wrap"><table><thead><tr><th>表达方式</th><th>次数</th><th>状态</th><th>操作</th></tr></thead><tbody id="expression-edit-rows"></tbody></table></div>
+    <p id="expression-edit-empty" class="empty hidden">该情景暂无表达。</p>
+  </dialog>
+  <dialog id="expression-move-dialog" class="confirm-dialog" aria-labelledby="expression-move-title">
+    <form id="expression-move-form">
+      <h2 id="expression-move-title">转移表达</h2>
+      <p id="expression-move-preview" class="confirm-preview"></p>
+      <label>目标情景<select id="expression-move-target" required autofocus></select></label>
+      <div class="dialog-actions"><button id="expression-move-cancel" type="button">取消</button><button id="expression-move-submit" class="primary" type="submit">转移</button></div>
+    </form>
+  </dialog>
+  <dialog id="confirm-dialog" class="confirm-dialog" aria-labelledby="confirm-title"><h2 id="confirm-title">确认删除</h2><p id="confirm-description" class="muted"></p><p id="confirm-preview" class="confirm-preview"></p><div class="dialog-actions"><button id="confirm-cancel" autofocus>取消</button><button id="confirm-accept" class="danger">确认删除</button></div></dialog>
+  <div id="toast" role="status" class="toast hidden"></div>
+</body>
+</html>
