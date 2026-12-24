@@ -1,7 +1,7 @@
 """One editable JSON beside the delivery EXE; operational state stays in cache."""
 import json
 from pathlib import Path
-from desktop_gateway.local_tools import save
+from bridge.local_tools import save
 
 _paths={}
 

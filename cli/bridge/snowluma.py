@@ -4,7 +4,7 @@ import json
 import os
 from pathlib import Path
 import subprocess
-from phoeyain_cli.runtime import external_popen
+from bridge.runtime import external_popen
 import urllib.error
 import urllib.request
 from urllib.parse import urlsplit

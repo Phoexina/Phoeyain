@@ -18,8 +18,9 @@ Windows x64 便携消息网关，Qt 原生托盘界面。QQ 经已安装的 Snow
 
 | 路径 | 用途 |
 | --- | --- |
-| phoeyain_cli/ | Qt 界面、便携配置、生命周期、图标和主题 |
-| desktop_gateway/ | QQ / 微信适配、Snow 管理、本机读取和后台发送 |
+| entry.py | 程序入口，分派正常启动、自检和内部任务 |
+| ui/ | Qt 窗口、托盘、表单交互、图标和主题 |
+| bridge/ | 网关生命周期、配置持久化、频道过滤与补读、QQ / 微信适配和 Snow 管理 |
 | messaging/ | 统一消息与命令协议 |
 | packaging/ | 唯一正式构建流程、资源清单、便携启动器 |
 | tools/ | 开发环境、图标生成、便携检查、自启辅助 |
@@ -29,7 +30,15 @@ Windows x64 便携消息网关，Qt 原生托盘界面。QQ 经已安装的 Snow
 | build/ | 中间文件、检查报告和历史输出，不发布 |
 | PhoeyainCli.exe | 唯一正式发布产物 |
 
-三个源码包分别负责界面、本机连接、消息协议。旧 WinForms 启动器和源码导出流程不参与构建。
+## 运行架构
+
+```text
+entry.py → ui/window.py → bridge/service.py → bridge/tray_worker.py → messaging/
+```
+
+窗口通过 `GatewayService` 在同一进程的工作线程里运行网关。关闭窗口只隐藏 UI，托盘退出时停止工作线程。界面通过 `bridge/connection_settings.py` 保存账号和接入名单，由 Bridge 校验账号、生成补读请求。界面不直接调用平台收发接口。
+
+Bridge 不导入 UI 或 Qt，消息协议不依赖这两层。仅开发后台时可安装 `bridge/requirements-wechat.txt`（包含 QQ 依赖），仅开发 QQ 适配可安装 `bridge/requirements.txt`。完整桌面版另需 `ui/requirements.txt`，由下方脚本统一安装。
 
 ## 构建
 
@@ -69,4 +78,4 @@ Snow 管理密码保存在 PhoeyainCli.json 的 settings.snow_password 中，输
 
 界面三页保持相同窗口尺寸。QQ 与微信接入名单采用全宽表格，根据可用高度自动分页。确认查询结果后点击「添加」即可接入。
 
-连接页按服务端（含配置）、QQ / Snow（含目录与管理密码）、微信的顺序展示。断线重试、开机自启和保存排列在底栏；QQ / 微信页只保留账号及接入名单。
+连接页按服务端（含配置）、QQ / Snow（含目录与管理密码）、微信的顺序展示。底栏提供断线重试和开机自启。QQ / 微信页负责查询和管理接入名单。

@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 import re
 from urllib.parse import urlsplit
-from desktop_gateway.gateway import validate_url
+from bridge.gateway import validate_url
 
 def load(path):
     try:

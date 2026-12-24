@@ -2,8 +2,8 @@ import asyncio
 import json
 import urllib.error
 import pytest
-from desktop_gateway.snowluma import SnowLuma,SnowError
-from desktop_gateway.connection_preferences import ConnectionPreferences
+from bridge.snowluma import SnowLuma,SnowError
+from bridge.connection_preferences import ConnectionPreferences
 
 
 def test_service_check_does_not_attach_qq_or_require_qq_login(tmp_path):

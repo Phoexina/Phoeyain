@@ -1,7 +1,7 @@
 import asyncio
 from types import SimpleNamespace
 import pytest
-from desktop_gateway.unified import QQAdapter
+from bridge.unified import QQAdapter
 
 
 def test_cancelled_attach_drains_failed_startup_and_preserves_cancel_signal():

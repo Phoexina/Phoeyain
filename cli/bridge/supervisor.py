@@ -12,7 +12,7 @@ import time
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--config", required=True, type=Path)
-    parser.add_argument('--module',choices=['desktop_gateway','desktop_gateway.wechat','desktop_gateway.unified'],default='desktop_gateway')
+    parser.add_argument('--module',choices=['bridge','bridge.wechat','bridge.unified'],default='bridge')
     args=parser.parse_args()
     config = args.config.resolve()
     if sys.platform == "win32":
@@ -28,7 +28,7 @@ def main():
     root = config.parent
     logs = root / "data"
     logs.mkdir(exist_ok=True)
-    prefix='unified-gateway' if args.module in {'desktop_gateway','desktop_gateway.unified'} else 'wechat-gateway'
+    prefix='unified-gateway' if args.module in {'bridge','bridge.unified'} else 'wechat-gateway'
     with (logs / (prefix+'.log')).open("ab") as output, (logs / (prefix+'-error.log')).open("ab") as errors:
         while True:
             try:

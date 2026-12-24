@@ -1,7 +1,7 @@
 from pathlib import Path
 import subprocess
-from desktop_gateway.snow_process import snow_tree,stop_tree
-from desktop_gateway.snowluma import SnowLuma
+from bridge.snow_process import snow_tree,stop_tree
+from bridge.snowluma import SnowLuma
 
 
 def row(root,pid,parent=1,entry='index.mjs'):
@@ -20,9 +20,9 @@ def test_tree_rejects_other_node_executable_and_substring_paths(tmp_path):
 def test_start_adopts_running_root_and_never_launches_duplicate(tmp_path,monkeypatch):
     (tmp_path/'node.exe').write_text('test');(tmp_path/'index.mjs').write_text('test')
     rows=[];starts=[]
-    monkeypatch.setattr('desktop_gateway.snow_process.process_rows',lambda:rows)
+    monkeypatch.setattr('bridge.snow_process.process_rows',lambda:rows)
     def launch(*args,**kwargs):starts.append(args);rows.append(row(tmp_path,10))
-    monkeypatch.setattr('desktop_gateway.snowluma.subprocess.Popen',launch)
+    monkeypatch.setattr('bridge.snowluma.subprocess.Popen',launch)
     snow=SnowLuma({'directory':str(tmp_path)},'123456789')
     assert snow.start() is True
     assert snow.start() is False
@@ -32,9 +32,9 @@ def test_start_adopts_running_root_and_never_launches_duplicate(tmp_path,monkeyp
 def test_stop_never_kills_unrelated_process_or_descendant_client(tmp_path,monkeypatch):
     rows=[row(tmp_path,10),row(tmp_path,11,10),row(tmp_path/'other',20,10)]
     kills=[]
-    monkeypatch.setattr('desktop_gateway.snow_process.process_rows',lambda:list(rows))
+    monkeypatch.setattr('bridge.snow_process.process_rows',lambda:list(rows))
     def kill(command,**kwargs):
         pid=int(command[2]);kills.append(pid);rows[:]=[r for r in rows if r['ProcessId']!=pid]
-    monkeypatch.setattr('desktop_gateway.snow_process.subprocess.run',kill)
+    monkeypatch.setattr('bridge.snow_process.subprocess.run',kill)
     stop_tree(tmp_path)
     assert kills==[10,11] and [r['ProcessId'] for r in rows]==[20]

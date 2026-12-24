@@ -6,7 +6,7 @@ import io
 from pathlib import Path
 import re
 import subprocess
-from phoeyain_cli.runtime import external_run
+from bridge.runtime import external_run
 import xml.etree.ElementTree as ET
 
 from PIL import Image

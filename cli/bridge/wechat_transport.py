@@ -11,9 +11,9 @@ from urllib.parse import urlsplit
 
 
 def wechat_version_profiles():
-    from phoeyain_cli.runtime import BUNDLE_ROOT
+    from bridge.runtime import BUNDLE_ROOT
 
-    return json.loads((BUNDLE_ROOT/'phoeyain_cli/assets/wechat-profiles.json').read_text(encoding='utf-8'))
+    return json.loads((BUNDLE_ROOT/'bridge/wechat-profiles.json').read_text(encoding='utf-8'))
 
 
 def sticker_images(row):

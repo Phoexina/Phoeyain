@@ -17,16 +17,16 @@ from PySide6.QtGui import QAction,QCloseEvent,QFont,QIcon,QPalette,QColor
 from PySide6.QtNetwork import QLocalServer,QLocalSocket
 from PySide6.QtWidgets import (QApplication,QMainWindow,QWidget,QVBoxLayout,QHBoxLayout,QFrame,QLabel,
     QPushButton,QComboBox,QCheckBox,QLineEdit,QScrollArea,QSizePolicy,QSystemTrayIcon,QMenu,QTableWidget)
-from desktop_gateway.debug import pipe_name
-from desktop_gateway.local_tools import save as save_json
-from desktop_gateway.server_settings import configured_address,normalize_address
+from bridge.debug import pipe_name
+from bridge.local_tools import save as save_json
+from bridge.server_settings import configured_address,normalize_address
 from .compact import CompactLayout
-from .memory_pressure import CommitPressure, system_memory
-from .runtime import BUNDLE_ROOT,default_runtime_root,frozen,installation_root
-from .service import GatewayService,start_helper
+from bridge.memory_pressure import CommitPressure, system_memory
+from bridge.runtime import BUNDLE_ROOT,default_runtime_root,frozen,installation_root
+from bridge.service import GatewayService,start_helper
 
 APP_ROOT=BUNDLE_ROOT
-APP_ICON=APP_ROOT/'phoeyain_cli/assets/app.ico'
+APP_ICON=APP_ROOT/'ui/assets/app.ico'
 INTERVALS=[(30,'30 秒'),(60,'1 分钟'),(300,'5 分钟'),(1800,'30 分钟'),(3600,'1 小时'),(0,'不自动重试')]
 COMPONENTS=('server','snow','qq','wechat')
 
@@ -43,7 +43,7 @@ def apply_theme(app):
                        (QPalette.ColorRole.Text,'#273247'),(QPalette.ColorRole.Button,'#ffffff'),
                        (QPalette.ColorRole.ButtonText,'#273247'),(QPalette.ColorRole.Highlight,'#596ab0'),
                        (QPalette.ColorRole.HighlightedText,'#ffffff')]:palette.setColor(role,QColor(color))
-    app.setPalette(palette);app.setStyleSheet((APP_ROOT/'phoeyain_cli/theme.qss').read_text(encoding='utf-8').replace('@ASSETS@',(APP_ROOT/'phoeyain_cli/assets').as_posix()))
+    app.setPalette(palette);app.setStyleSheet((APP_ROOT/'ui/theme.qss').read_text(encoding='utf-8').replace('@ASSETS@',(APP_ROOT/'ui/assets').as_posix()))
 
 
 def process_alive(pid):
@@ -146,23 +146,10 @@ class Window(CompactLayout,QMainWindow):
             raise ValueError('连接正在更新，请稍候')
 
     def save_channel_rows(self,platform,rows):
-        from .connection_settings import CHANNEL_FIELDS,load_settings,save_portable_fields
-        from desktop_gateway.channel_policy import channel_ids
-        from desktop_gateway.channel_history import update_requests
-        from .portable_config import read
+        from bridge.connection_settings import save_channel_rows
         self.require_idle_configuration()
-        key=platform+'_id'
-        saved=load_settings(self.root)
-        if not saved.get(key) or self.settings_editor.fields[key].text()!=saved[key]:
-            raise ValueError('请先在连接页应用对应账号。')
-        group=channel_ids([row['id'] for row in rows if row['kind']=='group'],platform)
-        direct=channel_ids([row['id'] for row in rows if row['kind']=='private'],platform,'private')
-        names={(row['kind']+':' if platform=='qq' else '')+row['id']:row['name'] for row in rows}
-        values=(group if platform=='qq' else '\n'.join(group),direct,names)
-        changes=dict(zip(CHANNEL_FIELDS[platform],values))
-        before=(read(self.root) or {}).get('settings', saved)
-        changes['channel_history_requests']=update_requests(before,{**saved,**changes},platform)
-        self.settings_editor.original=save_portable_fields(self.root,changes)
+        account = self.settings_editor.fields[platform + '_id'].text()
+        self.settings_editor.original = save_channel_rows(self.root, platform, account, rows)
         if self.fresh() and 'channel.filter.v1' not in self.state.get('capabilities',[]):
             return '名单已保存，当前旧后台尚未过滤；切换新版后生效。'
         return '接入名单已更新。'
@@ -171,7 +158,7 @@ class Window(CompactLayout,QMainWindow):
         return self.write_connection_section('server')
 
     def apply_snow(self):
-        from .connection_settings import CONNECTION_FIELDS,load_settings,point_snow_settings,save_portable_fields
+        from bridge.connection_settings import CONNECTION_FIELDS,load_settings,point_snow_settings,save_portable_fields
         self.require_idle_configuration()
         saved=load_settings(self.root)
         editor=self.settings_editor
@@ -190,7 +177,7 @@ class Window(CompactLayout,QMainWindow):
         return self.write_connection_section('snow')
 
     def write_connection_section(self,scope,changes=None):
-        from .connection_settings import CONNECTION_FIELDS,write_section
+        from bridge.connection_settings import CONNECTION_FIELDS,write_section
         self.require_idle_configuration()
         fresh=self.fresh() and self.state.get('components',{}).get('server',{}).get('phase')!='stopped'
         if fresh and 'configuration.section' not in self.state.get('capabilities',[]):
@@ -218,8 +205,8 @@ class Window(CompactLayout,QMainWindow):
         return {'accepted':True,'request_id':request_id}
 
     def restore_channel_rows(self,platform):
-        from .connection_settings import CHANNEL_FIELDS
-        from desktop_gateway.channel_policy import channel_ids
+        from bridge.connection_settings import CHANNEL_FIELDS
+        from bridge.channel_policy import channel_ids
         editor=self.settings_editor;rows=getattr(editor,platform+'_channels')
         group,direct,names=(editor.original.get(key) for key in CHANNEL_FIELDS[platform])
         rows.clear()
@@ -327,7 +314,7 @@ class Window(CompactLayout,QMainWindow):
         preferences=self.state.get('preferences',{});active=preferences.get('enabled',{});available=preferences.get('available',{})
         if self.pending_preferences:
             if all(preferences.get(k)==v for k,v in self.pending_preferences.items()):
-                from .portable_config import update
+                from bridge.portable_config import update
                 update(self.root,preferences=self.pending_preferences)
                 for key in ('qq','wechat'):
                     enabled=self.pending_preferences['enabled'][key]
@@ -445,7 +432,7 @@ class Window(CompactLayout,QMainWindow):
     def refresh_accounts(self,key):
         if key=='qq':self.queue('qq.accounts')
         else:
-            args=['-m','desktop_gateway.wechat_accounts','--desktop',str(self.root/'desktop.local.toml'),'--output',str(self.local_dir/'wechat-profiles.json')]
+            args=['-m','bridge.wechat_accounts','--desktop',str(self.root/'desktop.local.toml'),'--output',str(self.local_dir/'wechat-profiles.json')]
             for field,flag in (('wechat_exe','--exe'),('wechat_root','--db-root')):
                 value=self.settings_editor.fields[field].text().strip()
                 if value:args.extend((flag,value))
@@ -456,7 +443,7 @@ class Window(CompactLayout,QMainWindow):
         editor=self.settings_editor;account=editor.fields['qq_id'].text()
         if not account:raise ValueError('请先选择 QQ 账号')
         rid=uuid.uuid4().hex
-        if not self.start_local('qq.lookup',['-m','desktop_gateway.qq_lookup','--config',editor.fields['qq_config'].text(),
+        if not self.start_local('qq.lookup',['-m','bridge.qq_lookup','--config',editor.fields['qq_config'].text(),
                 '--account',account,'--query',query.strip(),'--output',str(self.local_dir/'qq-lookup-result.json'),'--request-id',rid]):raise ValueError('正在查询，请稍候')
         editor.qq_channels.query.setText(query.strip())
         self.qq_channel_lookup={'id':rid,'account':account,'query':query.strip(),'time':time.monotonic()}
@@ -482,7 +469,7 @@ class Window(CompactLayout,QMainWindow):
         draft={'exe_path':editor.fields['wechat_exe'].text(),'db_root':editor.fields['wechat_root'].text(),
             'account':choice['account'],'bot_id':choice.get('bot_id') or choice['account'],'process_id':choice['pid']}
         rid=uuid.uuid4().hex;path=self.local_dir/('wechat-lookup-'+rid+'.json');save_json(path,draft)
-        if not self.start_local('wechat.lookup',['-m','desktop_gateway.wechat_lookup','--root',str(self.root),'--draft',str(path),
+        if not self.start_local('wechat.lookup',['-m','bridge.wechat_lookup','--root',str(self.root),'--draft',str(path),
             '--query',query.strip(),'--output',str(self.local_dir/'wechat-lookup-result.json'),'--request-id',rid]):
             path.unlink(missing_ok=True);raise ValueError('正在查找，请稍候')
         editor.wechat_channels.query.setText(query.strip())
@@ -529,7 +516,7 @@ class Window(CompactLayout,QMainWindow):
             enabled=editor.fields['wechat_enabled'].isChecked()
             return self.write_connection_section('wechat',{'wechat_account':account,'wechat_id':choice.get('bot_id') or account,
                                                            'wechat_enabled':enabled,'process_id':choice['pid']})
-    def open_snow(self):self.start_local('snow.browser',['-m','desktop_gateway.local_tools','--action','open','--config',str(self.root/'desktop.local.toml'),'--state',str(self.local_dir/'snow-probe.json')])
+    def open_snow(self):self.start_local('snow.browser',['-m','bridge.local_tools','--action','open','--config',str(self.root/'desktop.local.toml'),'--state',str(self.local_dir/'snow-probe.json')])
     def open_log(self):
         path=self.root/'data/gateway-desktop.log'
         if path.exists():subprocess.Popen(['notepad.exe',str(path)])
@@ -562,7 +549,7 @@ class Window(CompactLayout,QMainWindow):
     def request_setting(self,name,args):
         request_id=uuid.uuid4().hex
         action={'startup':'startup','server':'server-test','configuration':'configuration-prepare'}[name]
-        command=['-m','phoeyain_cli.settings','--action',action,
+        command=['-m','bridge.settings','--action',action,
                  '--output',str(self.local_dir/(name+'-settings.json')),'--request-id',request_id,*args]
         if not self.start_local(name+'.settings',command):raise ValueError('设置操作正在进行，请稍候')
         self.settings_pending[name]={'id':request_id,'since':time.monotonic()}
@@ -609,7 +596,7 @@ class Window(CompactLayout,QMainWindow):
         return {'accepted':True,'request_id':request_id}
     def finish_configuration(self,ok,message=''):
         if ok and self.configuration_pending and self.configuration_pending.get('draft'):
-            from .portable_config import read,update
+            from bridge.portable_config import read,update
             portable=read(self.root)
             if portable:
                 values=portable['settings'];draft=self.configuration_pending['draft'];values['server_url']=draft['server_url']
@@ -619,7 +606,7 @@ class Window(CompactLayout,QMainWindow):
                 if draft['wechat']:
                     if values.get('wechat_account')!=draft['wechat']['account']:values.update(wechat_groups='',wechat_contacts=[],wechat_channel_names={})
                     values['wechat_account']=draft['wechat']['account']
-                    from desktop_gateway.configuration import saved_configuration
+                    from bridge.configuration import saved_configuration
                     chosen=saved_configuration(self.root).get('wechat') or {}
                     if chosen.get('bot_id'):values['wechat_id']=chosen['bot_id']
                 update(self.root,settings=values);self.settings_editor.original=values
@@ -639,7 +626,7 @@ class Window(CompactLayout,QMainWindow):
             if result.get('request_id')!=pending['id'] or result.get('phase') not in {'done','failed'}:return
             ok=result['phase']=='done'
             if ok:
-                from .connection_settings import load_settings
+                from bridge.connection_settings import load_settings
                 editor=self.settings_editor;editor.original=load_settings(self.root)
                 for key in ('qq_id','qq_config','qq_url','wechat_account','wechat_id'):
                     editor.fields[key].setText(editor.original[key])
@@ -763,13 +750,13 @@ def main():
     configured=configured if configured.is_absolute() else installation_root()/configured
     root=(args.runtime_root or configured).resolve()
     root.mkdir(parents=True,exist_ok=True)
-    from .portable_config import bind
+    from bridge.portable_config import bind
     portable=bind(root,portable_path,legacy_root=bool(root_hint))
-    from .connection_settings import point_snow_settings
+    from bridge.connection_settings import point_snow_settings
     point_snow_settings(root)
     old_status=read_json(root/'data/gateway-status.json')
     if not process_alive(old_status.get('pid')) and portable['settings'].get('server_token'):
-        from .connection_settings import write_settings
+        from bridge.connection_settings import write_settings
         write_settings(root,portable['settings'])
     attach_only=args.attach_only or (not args.runtime_root and private.get('attach_only',False))
     app=QApplication(sys.argv);app.setApplicationName('PhoeyainCli');app.setStyle('Fusion');app.setQuitOnLastWindowClosed(False)

@@ -12,15 +12,15 @@ from PySide6.QtTest import QTest
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QApplication,QPlainTextEdit,QScrollArea,QPushButton,QWidget
 
-from phoeyain_cli.ui import APP_ROOT,Window
-from phoeyain_cli.memory_pressure import MemorySample
+from ui.window import APP_ROOT,Window
+from bridge.memory_pressure import MemorySample
 
 
 @pytest.fixture(scope='module')
 def qtapp():
     app=QApplication.instance() or QApplication(['test','-platform','offscreen'])
     app.setQuitOnLastWindowClosed(False)
-    from phoeyain_cli.ui import apply_theme
+    from ui.window import apply_theme
     apply_theme(app)
     return app
 
@@ -42,8 +42,8 @@ def window(qtapp,tmp_path,monkeypatch):
     (local/'wechat-profiles.json').write_text(json.dumps({'selected':'wxid_test_abcd','selected_pid':30,
         'configured_account':'wxid_test_abcd','items':[{'account':'wxid_test_abcd','bot_id':'wxid_test','pid':30,'label':'wxid_test · PID 30'}]}))
     monkeypatch.setattr(Window,'start_local',lambda *args,**kwargs:False)
-    monkeypatch.setattr('phoeyain_cli.ui.system_memory',lambda:None)
-    from phoeyain_cli.portable_config import bind,update
+    monkeypatch.setattr('ui.window.system_memory',lambda:None)
+    from bridge.portable_config import bind,update
     portable=bind(tmp_path,tmp_path/'PhoeyainCli.json')
     update(tmp_path,settings={**portable['settings'],'server_token':'test-server-token','qq_id':'123456789',
                             'wechat_account':'wxid_test_abcd','wechat_id':'wxid_test'})
@@ -76,7 +76,7 @@ def test_compact_default_has_expanded_qq_without_extra_actions_or_scrolling(wind
     assert set(ui.enabled)=={'qq','wechat'}
     assert ui.snow_restart.isVisible() and ui.startup.isVisible()
     for name in ('refresh.svg','chevron-down.svg'):
-        assert not QIcon(str(APP_ROOT/'phoeyain_cli/assets'/name)).pixmap(16,16).isNull()
+        assert not QIcon(str(APP_ROOT/'ui/assets'/name)).pixmap(16,16).isNull()
     assert [ui.tabs.tabText(i) for i in range(ui.tabs.count())]==['连接','QQ','微信']
     assert ui.pages.count()==3
     assert ui.server_address.isVisible() and ui.server_test_button.isVisible() and ui.server_apply.isVisible()
@@ -141,7 +141,7 @@ def test_commit_pressure_notifies_once_per_level_and_recovers(window,monkeypatch
     gib = 1024**3
     samples = iter([None, *(MemorySample(12*gib,16*gib,percent*gib//5,20*gib)
         for percent in (79,80,85,90,89,92,74,80))])
-    monkeypatch.setattr('phoeyain_cli.ui.system_memory',lambda:next(samples))
+    monkeypatch.setattr('ui.window.system_memory',lambda:next(samples))
     monkeypatch.setattr(ui.tray,'showMessage',lambda title,*args:messages.append(title))
     assert ui.memory_timer.interval() == 15_000
     for _ in range(9):
@@ -169,7 +169,7 @@ def test_background_account_refresh_preserves_unsubmitted_choice(window,qtapp):
 
 def test_server_apply_and_qq_activation_submit_separate_operations(window,qtapp):
     import tomllib
-    from phoeyain_cli.connection_settings import load_settings
+    from bridge.connection_settings import load_settings
     ui,state=window
     path=ui.root/'desktop.local.toml'
     path.write_text('[server]\nurl="ws://127.0.0.1:8710"\ntoken="old"\n[qq]\nenabled=true\n',encoding='utf-8')
@@ -232,7 +232,7 @@ def test_transient_status_read_failure_retains_last_snapshot(window,qtapp):
 
 
 def test_password_only_apply_is_masked_and_does_not_restart_connections(window,qtapp):
-    from phoeyain_cli.portable_config import bind,read,update
+    from bridge.portable_config import bind,read,update
     ui,_=window
     bind(ui.root,ui.root/'PhoeyainCli.json')
     ui.settings_editor.fields['snow_directory'].setText(r'D:\Test\SnowLuma')
@@ -249,7 +249,7 @@ def test_password_only_apply_is_masked_and_does_not_restart_connections(window,q
 
 
 def test_channel_buttons_persist_only_the_channel_list_and_report_legacy(window,qtapp):
-    from phoeyain_cli.portable_config import bind,read,update
+    from bridge.portable_config import bind,read,update
     ui,_=window;bind(ui.root,ui.root/'PhoeyainCli.json')
     ui.settings_editor.original=ui.settings_editor.values();update(ui.root,settings=ui.settings_editor.original)
     ui.state['capabilities'].remove('channel.filter.v1')

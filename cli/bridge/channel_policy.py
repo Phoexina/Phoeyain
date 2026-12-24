@@ -15,7 +15,7 @@ def channel_ids(value,platform,kind='group'):
 
 class ChannelPolicy:
     def __init__(self,root,settings_file=None):
-        from phoeyain_cli.portable_config import path
+        from bridge.portable_config import path
         self.path=Path(settings_file) if settings_file else path(root) or Path(root)/'PhoeyainCli.json'
     def settings(self):
         try:

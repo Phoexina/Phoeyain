@@ -25,9 +25,9 @@ PhoeyainCli 是常驻托盘的本机网关，首要任务是确认连接、恢�
 - [公开 frontend-design 指南](https://github.com/anthropics/skills/blob/main/skills/frontend-design/SKILL.md)：减少无用途的视觉装饰、重复文案和模板化卡片。这里只参考设计原则，不安装浏览器框架或第三方 skill。
 - [Qt Layout Management](https://doc.qt.io/qt-6/layout.html)：用布局、大小策略与逻辑像素适配缩放。
 
-实现入口：`phoeyain_cli/compact.py`；样式：`phoeyain_cli/theme.qss`。常规调试使用 `ui.view`、`ui.snapshot`、`ui.render` 和 `theme.reload`。所有布局测试使用独立假连接，不向真实消息平台发送内容。
+实现入口：`ui/compact.py`；样式：`ui/theme.qss`。常规调试使用 `ui.view`、`ui.snapshot`、`ui.render` 和 `theme.reload`。所有布局测试使用独立假连接，不向真实消息平台发送内容。
 
-应用图标采用圆形小鸟头，按 Live2D 的深蓝黑、奶白、香槟金与亮蓝色重新绘制。当前图稿为 `phoeyain_cli/assets/mascot-round-v2.png`，原始全身图保留在 `mascot-source.png`；绘制提示词见 `docs/icon-round-v2-prompt.txt`。`tools/build_icon.py` 从当前图稿导出多尺寸图标。`app.ico` 包含 16、20、24、32、40、48、64、96、128、256 像素，供 Qt 窗口、托盘和 EXE 共用；`app-icon.png` 为 512 像素透明预览。运行 `.venv/Scripts/python.exe tools/build_icon.py` 后，再运行 `packaging/build.ps1` 可更新启动器资源。
+应用图标采用圆形小鸟头，按 Live2D 的深蓝黑、奶白、香槟金与亮蓝色重新绘制。当前图稿为 `ui/assets/mascot-round-v2.png`。`tools/build_icon.py` 从当前图稿导出多尺寸图标。`app.ico` 包含 16、20、24、32、40、48、64、96、128、256 像素，供 Qt 窗口、托盘和 EXE 共用；`app-icon.png` 为 512 像素透明预览。运行 `.venv/Scripts/python.exe tools/build_icon.py` 后，再运行 `packaging/build.ps1` 可更新启动器资源。
 
 QQ 和微信的账号下拉框、刷新按钮都放在连接首页各自的状态行。SnowLuma 目录、管理密码及只读地址都放在 QQ / Snow 分区。Bot QQ 号、配置账号、已登录账号合并为一个选择。QQ 与微信页用于管理接入频道；启用开关位于连接首页。
 

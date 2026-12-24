@@ -2,7 +2,7 @@ import asyncio
 import json
 import pytest
 from websockets.asyncio.server import serve
-from desktop_gateway.qq_lookup import lookup
+from bridge.qq_lookup import lookup
 
 
 def test_number_lookup_checks_identity_and_does_not_send_or_add(tmp_path,monkeypatch):
@@ -16,7 +16,7 @@ def test_number_lookup_checks_identity_and_does_not_send_or_add(tmp_path,monkeyp
                 await socket.send(json.dumps({'status':'ok','data':data,'echo':v['echo']}))
         async with serve(backend,'127.0.0.1',0) as server:
             port=server.sockets[0].getsockname()[1]
-            monkeypatch.setattr('phoeyain_cli.snow_config.onebot',lambda _: {'qq_id':'123456789','qq_url':f'ws://127.0.0.1:{port}','qq_token':'fake'})
+            monkeypatch.setattr('bridge.snow_config.onebot',lambda _: {'qq_id':'123456789','qq_url':f'ws://127.0.0.1:{port}','qq_token':'fake'})
             rows=await lookup('unused','123456789','987654321')
             assert rows==[{'id':'987654321','kind':'group','name':'Group'},{'id':'987654321','kind':'private','name':'Friend'}]
             with pytest.raises(ValueError,match='已变化'):await lookup('unused','111111111','987654321')

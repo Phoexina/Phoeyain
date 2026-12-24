@@ -6,11 +6,11 @@ from types import SimpleNamespace
 import pytest
 from messaging.protocol import FORWARDED_QQ_PLACEHOLDER
 
-from desktop_gateway.normalize import from_onebot,from_wechat,load_qq_faces,qq_parts
-from desktop_gateway.unified import Outbox
-from desktop_gateway.unified import Gateway
-from desktop_gateway.qq_history import catch_up, sync_today
-from desktop_gateway.channel_history import SHANGHAI, update_requests
+from bridge.normalize import from_onebot,from_wechat,load_qq_faces,qq_parts
+from bridge.unified import Outbox
+from bridge.unified import Gateway
+from bridge.qq_history import catch_up, sync_today
+from bridge.channel_history import SHANGHAI, update_requests
 from websockets.asyncio.server import serve
 from messaging.protocol import SCHEMA
 

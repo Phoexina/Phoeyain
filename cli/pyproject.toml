@@ -16,14 +16,14 @@ test = ["pytest>=8,<10"]
 build = ["PyInstaller==6.22.3"]
 
 [project.scripts]
-phoeyaincli-debug = "desktop_gateway.debug:main"
+phoeyaincli-debug = "bridge.debug:main"
 
 [tool.setuptools.packages.find]
-include = ["desktop_gateway*", "messaging*", "phoeyain_cli*"]
+include = ["bridge*", "messaging*", "ui*"]
 
 [tool.setuptools.package-data]
-phoeyain_cli = ["theme.qss", "assets/*.svg", "assets/*.png", "assets/*.ico", "assets/*.json"]
-desktop_gateway = ["*.js", "vendor/NOTICE", "vendor/replica-LICENSE"]
+ui = ["theme.qss", "assets/*.svg", "assets/*.png", "assets/*.ico"]
+bridge = ["*.js", "wechat-profiles.json", "vendor/NOTICE", "vendor/replica-LICENSE"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

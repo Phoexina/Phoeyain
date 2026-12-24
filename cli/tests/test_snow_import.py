@@ -1,8 +1,8 @@
 import json
 import pytest
-from phoeyain_cli.snow_config import management,onebot
-from phoeyain_cli.connection_settings import load_settings,write_settings
-from phoeyain_cli.portable_config import bind
+from bridge.snow_config import management,onebot
+from bridge.connection_settings import load_settings,write_settings
+from bridge.portable_config import bind
 
 def installation(tmp_path,ids):
     directory=tmp_path/'Snow/runtime';config=directory/'config';config.mkdir(parents=True)
@@ -13,7 +13,7 @@ def installation(tmp_path,ids):
     return directory,config
 
 def test_directory_discovery_selects_unique_account_and_supports_parent(tmp_path):
-    from phoeyain_cli.snow_config import discover
+    from bridge.snow_config import discover
     directory,config=installation(tmp_path,['123456789'])
     (config/'local-access.private.json').write_text(json.dumps({'password':'local-secret'}))
     before={p.name:p.read_bytes() for p in config.iterdir()}
@@ -24,7 +24,7 @@ def test_directory_discovery_selects_unique_account_and_supports_parent(tmp_path
     assert before=={p.name:p.read_bytes() for p in config.iterdir()}
 
 def test_directory_discovery_requires_choice_for_multiple_accounts_and_never_recovers_hash(tmp_path):
-    from phoeyain_cli.snow_config import discover
+    from bridge.snow_config import discover
     directory,config=installation(tmp_path,['123456789','987654321'])
     (config/'webui.json').write_text(json.dumps({'passwordHash':'not-a-password'}))
     value=discover(directory)
@@ -34,7 +34,7 @@ def test_directory_discovery_requires_choice_for_multiple_accounts_and_never_rec
 
 def test_directory_picker_populates_paths_and_account_without_saving_or_connecting(tmp_path):
     from PySide6.QtWidgets import QApplication
-    from phoeyain_cli.setup_dialog import SettingsEditor
+    from ui.setup_dialog import SettingsEditor
     app=QApplication.instance() or QApplication(['test','-platform','offscreen'])
     directory,config=installation(tmp_path,['123456789','987654321'])
     editor=SettingsEditor(tmp_path/'state')
@@ -50,7 +50,7 @@ def test_directory_picker_populates_paths_and_account_without_saving_or_connecti
 
 def test_directory_discovery_preserves_explicit_saved_credential_override(tmp_path):
     from PySide6.QtWidgets import QApplication
-    from phoeyain_cli.setup_dialog import SettingsEditor
+    from ui.setup_dialog import SettingsEditor
     app=QApplication.instance() or QApplication(['test','-platform','offscreen'])
     directory,config=installation(tmp_path,['123456789'])
     credential=config/'custom-access.json';credential.write_text(json.dumps({'password':'test-password','url':'http://127.0.0.1:5299'}))
@@ -68,7 +68,7 @@ def test_directory_discovery_preserves_explicit_saved_credential_override(tmp_pa
 def test_compact_qq_has_one_account_selector_and_home_switch_controls_draft(tmp_path,monkeypatch):
     from types import SimpleNamespace
     from PySide6.QtWidgets import QApplication,QComboBox
-    from phoeyain_cli.ui import Window
+    from ui.window import Window
     app=QApplication.instance() or QApplication(['test','-platform','offscreen'])
     monkeypatch.setattr(Window,'start_local',lambda *args,**kwargs:False)
     directory,config=installation(tmp_path,['123456789','987654321'])

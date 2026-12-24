@@ -29,7 +29,7 @@ class LocalJob:
 
 class GatewayService(LocalJob):
     def __init__(self, config):
-        from desktop_gateway.tray_worker import serve
+        from bridge.tray_worker import serve
         config=Path(config).resolve()
         directory=config.parent/'data';directory.mkdir(parents=True,exist_ok=True)
         logger=logging.getLogger()
@@ -53,14 +53,14 @@ class GatewayService(LocalJob):
                 self.loop.call_soon_threadsafe(self.task.cancel)
 
 
-HELPERS={'desktop_gateway.qq_lookup','desktop_gateway.wechat_accounts','desktop_gateway.security_health',
-         'desktop_gateway.local_tools','desktop_gateway.wechat_lookup','phoeyain_cli.settings'}
+HELPERS={'bridge.qq_lookup','bridge.wechat_accounts','bridge.security_health',
+         'bridge.local_tools','bridge.wechat_lookup','bridge.settings'}
 
 
 def start_helper(module,args):
     if module not in HELPERS:raise ValueError('Unsupported helper')
     function=importlib.import_module(module).main
-    if module=='desktop_gateway.local_tools':
+    if module=='bridge.local_tools':
         stop=threading.Event()
         job=LocalJob(function,list(args),cancel_event=stop)
         job.cancel=stop

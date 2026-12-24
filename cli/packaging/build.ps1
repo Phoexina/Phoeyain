@@ -1,8 +1,8 @@
-param([string]$OutputDirectory)
+param([string]$OutputDirectory, [string]$Python)
 $ErrorActionPreference='Stop'
 $projectDir=Split-Path -Parent $PSScriptRoot
 if (-not $OutputDirectory) {$OutputDirectory=$projectDir}
-$python=Join-Path $projectDir '.venv\Scripts\python.exe'
+if (-not $Python) {$Python=Join-Path $projectDir '.venv\Scripts\python.exe'}
 if (-not (Test-Path -LiteralPath $python)) {throw '先运行 tools/setup.ps1 安装构建依赖。'}
 & $python -m PyInstaller --noconfirm --distpath (Join-Path $projectDir 'build\engine') --workpath (Join-Path $projectDir 'build\portable') (Join-Path $projectDir 'packaging\PhoeyainCli.spec')
 if ($LASTEXITCODE -ne 0) {throw '单文件构建失败。'}

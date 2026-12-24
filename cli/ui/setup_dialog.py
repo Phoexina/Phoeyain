@@ -6,7 +6,7 @@ import re
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (QCheckBox,QComboBox,QDialog,QDialogButtonBox,QFileDialog,QFormLayout,
     QHBoxLayout,QLabel,QLineEdit,QPlainTextEdit,QPushButton,QSizePolicy,QTabWidget,QVBoxLayout,QWidget)
-from .connection_settings import load_settings,write_settings
+from bridge.connection_settings import load_settings,write_settings
 
 
 class SettingsEditor(QWidget):
@@ -54,7 +54,7 @@ class SettingsEditor(QWidget):
         for kind,key in [('group','qq_channels'),('private','qq_contacts')]:
             for uid in self.original.get(key,[]):self.qq_channels.add_row({'id':uid,'name':self.original.get('qq_channel_names',{}).get(kind+':'+uid,uid),'kind':kind})
         names=self.original.get('wechat_channel_names',{})
-        from desktop_gateway.channel_policy import channel_ids
+        from bridge.channel_policy import channel_ids
         for kind,ids in [('group',channel_ids(self.original.get('wechat_groups',''),'wechat')),('private',self.original.get('wechat_contacts',[]))]:
             for uid in ids:self.wechat_channels.add_row({'id':uid,'name':names.get(uid,uid),'kind':kind})
         self.update_wechat_paths()
@@ -83,7 +83,7 @@ class SettingsEditor(QWidget):
         return self.text('snow_password','首次填写后保存，之后自动登录',secret=True)
 
     def discover_snow(self):
-        from .snow_config import discover
+        from bridge.snow_config import discover
         path=self.fields['snow_directory'].text().strip()
         if not path:return
         try:
@@ -107,7 +107,7 @@ class SettingsEditor(QWidget):
     def select_snow_account(self,index):
         path=self.snow_accounts.itemData(index)
         if not path:return
-        from .snow_config import onebot
+        from bridge.snow_config import onebot
         try:
             info=onebot(path)
             for name,value in info.items():
@@ -129,7 +129,7 @@ class SettingsEditor(QWidget):
         field=self.text(key);field.setReadOnly(True);field.setToolTip('从导入的 Snow 配置读取');return field
 
     def import_snow(self):
-        from .snow_config import onebot
+        from bridge.snow_config import onebot
         try:
             for key,reader in [('qq_config',onebot)]:
                 path=self.fields[key].text().strip()
@@ -191,7 +191,7 @@ class SettingsEditor(QWidget):
             elif isinstance(field,QComboBox):result[key]=field.currentText()
             elif isinstance(field,QPlainTextEdit):result[key]=field.toPlainText()
             else:result[key]=field.text()
-        from desktop_gateway.channel_policy import channel_ids
+        from bridge.channel_policy import channel_ids
         qq_rows=self.qq_channels.rows()
         for kind,key in [('group','qq_channels'),('private','qq_contacts')]:result[key]=channel_ids([v['id'] for v in qq_rows if v['kind']==kind],'qq',kind)
         result['qq_channel_names']={v['kind']+':'+v['id']:v['name'] for v in qq_rows if v['name']!=v['id']}

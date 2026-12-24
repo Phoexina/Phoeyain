@@ -97,8 +97,8 @@ class ConfigurationController:
                     if not adapter or not adapter.snow:raise ValueError('请先应用 SnowLuma 配置')
                     choice=request.get('choice',{})
                     if not isinstance(choice,dict) or set(choice)!={'uin','pid'}:raise ValueError('QQ 账号无效')
-                    from phoeyain_cli.connection_settings import write_qq_identity
-                    from phoeyain_cli.snow_config import onebot
+                    from bridge.connection_settings import write_qq_identity
+                    from bridge.snow_config import onebot
                     uin=choice['uin']
                     if not isinstance(uin,str) or (uin and not re.fullmatch(r'[1-9][0-9]{4,11}',uin)):
                         raise ValueError('QQ 账号无效')

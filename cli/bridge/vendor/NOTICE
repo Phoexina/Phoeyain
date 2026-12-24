@@ -2,4 +2,4 @@ replica_db.py is derived from wechatauto-replica 1.2.4.4, distributed on PyPI.
 The upstream Apache License 2.0 is included in replica-LICENSE.
 Local changes: replace package-specific logger import with Python logging.
 Version-specific sender identity corrections and in-memory key handling live
-in desktop_gateway/wechat_transport.py rather than the vendored source.
+in bridge/wechat_transport.py rather than the vendored source.

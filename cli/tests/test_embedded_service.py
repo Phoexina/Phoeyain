@@ -3,11 +3,11 @@ import os
 import threading
 import time
 
-from phoeyain_cli.service import GatewayService,start_helper
+from bridge.service import GatewayService,start_helper
 
 
 def test_embedded_gateway_stop_awaits_native_cleanup_and_can_restart(tmp_path,monkeypatch):
-    from desktop_gateway import tray_worker
+    from bridge import tray_worker
     entered=threading.Event();draining=threading.Event();allow=threading.Event();closed=threading.Event()
     seen=[]
     async def fake_serve(config):
@@ -41,10 +41,10 @@ def test_embedded_gateway_stop_awaits_native_cleanup_and_can_restart(tmp_path,mo
 
 def test_fixed_helpers_run_in_host_without_mutating_process_arguments(tmp_path,monkeypatch):
     import sys
-    from desktop_gateway import security_health
+    from bridge import security_health
     monkeypatch.setattr(security_health,'defender_frida_alerts',lambda:[])
     before=list(sys.argv)
-    job=start_helper('desktop_gateway.security_health',['--output',str(tmp_path/'security.json')])
+    job=start_helper('bridge.security_health',['--output',str(tmp_path/'security.json')])
     job.thread.join(5)
     assert job.poll()==0 and sys.argv==before
     assert (tmp_path/'security.json').is_file()

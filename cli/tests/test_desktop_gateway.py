@@ -4,7 +4,7 @@ import json
 import pytest
 from websockets.asyncio.server import serve
 
-from desktop_gateway.gateway import Link, decode, inbound, outbound, relay_once, validate_url, load_config
+from bridge.gateway import Link, decode, inbound, outbound, relay_once, validate_url, load_config
 
 
 def link(channel="onebot"):

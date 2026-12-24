@@ -2,13 +2,13 @@ import json
 import threading
 from types import SimpleNamespace
 
-from desktop_gateway.wechat_lookup import lookup
-from desktop_gateway.wechat_transport import NativeSender
+from bridge.wechat_lookup import lookup
+from bridge.wechat_transport import NativeSender
 
 
 def test_lookup_checks_selected_identity_and_returns_only_names_ids_and_kind(tmp_path,monkeypatch):
-    from desktop_gateway import wechat_accounts,wechat_transport
-    from phoeyain_cli import connection_settings
+    from bridge import wechat_accounts,wechat_transport
+    from bridge import connection_settings
     account=tmp_path/'db/wxid_bot_test';(account/'db_storage').mkdir(parents=True)
     config={'exe_path':'fake.exe','db_root':str(account.parent),'account':account.name,'bot_id':'wxid_bot','process_id':10}
     monkeypatch.setattr(wechat_accounts,'auto_paths',lambda draft:draft)
@@ -29,7 +29,7 @@ def test_lookup_checks_selected_identity_and_returns_only_names_ids_and_kind(tmp
 
 def test_channel_picker_keeps_same_names_separate_and_requires_explicit_add():
     from PySide6.QtWidgets import QApplication
-    from phoeyain_cli.channel_picker import WeChatChannels
+    from ui.channel_picker import WeChatChannels
     app=QApplication.instance() or QApplication(['test','-platform','offscreen'])
     picker=WeChatChannels()
     try:

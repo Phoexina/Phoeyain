@@ -7,7 +7,7 @@ from pathlib import Path
 import re
 import subprocess
 import tomllib
-from phoeyain_cli.runtime import external_output
+from bridge.runtime import external_output
 
 
 def process_rows():

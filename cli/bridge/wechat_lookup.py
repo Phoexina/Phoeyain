@@ -16,7 +16,7 @@ def lookup(root,draft,query):
     if pid not in pids:
         if len(pids)!=1:raise ValueError('请先选择已登录的微信进程')
         pid=pids[0]
-    from phoeyain_cli.connection_settings import supported_wechat_dll
+    from bridge.connection_settings import supported_wechat_dll
     supported_wechat_dll(config['exe_path'])
     from .wechat_transport import build_reader
     reader=build_reader(config,pid,Path(root)/'data/wechat-lookup')

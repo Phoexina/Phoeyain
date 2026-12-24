@@ -5,7 +5,7 @@ from types import SimpleNamespace
 import urllib.error
 import urllib.request
 import pytest
-from desktop_gateway.snow_web import SnowBrowser
+from bridge.snow_web import SnowBrowser
 
 
 def fetch(url,body=None,headers=None):

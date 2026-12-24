@@ -5,7 +5,7 @@ from types import SimpleNamespace
 from PIL import Image
 
 import base64
-from desktop_gateway.wechat_video import WeChatVideos,sample_frames
+from bridge.wechat_video import WeChatVideos,sample_frames
 
 
 

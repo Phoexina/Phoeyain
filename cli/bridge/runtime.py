@@ -10,8 +10,8 @@ import shutil
 import threading
 
 BUNDLE_ROOT=Path(__file__).resolve().parents[1]
-COMPONENTS={'desktop_gateway.tray_worker','desktop_gateway.wechat_accounts','desktop_gateway.security_health',
-            'desktop_gateway.local_tools','phoeyain_cli.settings','desktop_gateway.debug'}
+COMPONENTS={'bridge.tray_worker','bridge.wechat_accounts','bridge.security_health',
+            'bridge.local_tools','bridge.settings','bridge.debug'}
 _dll_lock=threading.RLock()
 
 

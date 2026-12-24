@@ -9,9 +9,9 @@ from cryptography.hazmat.primitives.ciphers import Cipher,algorithms,modes
 from PIL import Image
 import pytest
 
-from desktop_gateway.wechat_cdn import CdnConfig,CdnError,download,frame,pack_fields,unpack_fields,exchange
-from desktop_gateway.wechat_images import WeChatImages
-from desktop_gateway.wechat_originals import WeChatOriginals
+from bridge.wechat_cdn import CdnConfig,CdnError,download,frame,pack_fields,unpack_fields,exchange
+from bridge.wechat_images import WeChatImages
+from bridge.wechat_originals import WeChatOriginals
 
 
 def jpeg():
@@ -102,7 +102,7 @@ def test_thumbnail_and_original_on_disk_are_not_returned(tmp_path,monkeypatch):
                            _shard_rows=lambda *args:[raw])
     photos=WeChatImages(reader,{'groups':[group],'bot_id':'self','account':'self'},tmp_path)
     monkeypatch.setattr(photos,'ensure_key',lambda:True)
-    monkeypatch.setattr('desktop_gateway.wechat_images.decrypt_v2',lambda *args:jpeg())
+    monkeypatch.setattr('bridge.wechat_images.decrypt_v2',lambda *args:jpeg())
     row={'type':'图片','local_id':1,'sort_seq':10,'create_time':9,'sender_username':'sender','shard':'shard'}
     assert photos.photo(group,row) is None
     (folder/(filename+'.dat')).write_bytes(b'standard')

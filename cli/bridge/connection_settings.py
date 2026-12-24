@@ -5,9 +5,9 @@ from pathlib import Path
 import re
 import tomllib
 
-from desktop_gateway.gateway import validate_url
-from desktop_gateway.local_tools import save
-from desktop_gateway.server_settings import normalize_address
+from bridge.gateway import validate_url
+from bridge.local_tools import save
+from bridge.server_settings import normalize_address
 
 
 CONNECTION_FIELDS = {
@@ -19,6 +19,30 @@ CHANNEL_FIELDS = {
     'qq': ('qq_channels', 'qq_contacts', 'qq_channel_names'),
     'wechat': ('wechat_groups', 'wechat_contacts', 'wechat_channel_names'),
 }
+
+
+def save_channel_rows(root, platform, account, rows):
+    """Persist the allowlist and history requests together for the selected account."""
+    from .channel_history import update_requests
+    from .channel_policy import channel_ids
+    from .portable_config import read
+
+    saved = load_settings(root)
+    key = platform + '_id'
+    if not saved.get(key) or account != saved[key]:
+        raise ValueError('请先在连接页应用对应账号。')
+
+    groups = channel_ids([r['id'] for r in rows if r['kind'] == 'group'], platform)
+    contacts = channel_ids([r['id'] for r in rows if r['kind'] == 'private'], platform, 'private')
+    names = {
+        (r['kind'] + ':' if platform == 'qq' else '') + r['id']: r['name']
+        for r in rows
+    }
+    values = (groups if platform == 'qq' else '\n'.join(groups), contacts, names)
+    changes = dict(zip(CHANNEL_FIELDS[platform], values))
+    before = (read(root) or {}).get('settings', saved)
+    changes['channel_history_requests'] = update_requests(before, {**saved, **changes}, platform)
+    return save_portable_fields(root, changes)
 
 
 def save_portable_fields(root, changes):
@@ -33,7 +57,7 @@ def save_portable_fields(root, changes):
 def write_section(root, scope, changes):
     """Persist only the selected section, keeping credentials off the command pipe."""
     from .portable_config import path as portable_path
-    from desktop_gateway.configuration import persist_configuration, saved_configuration
+    from bridge.configuration import persist_configuration, saved_configuration
     root = Path(root)
     path = root/'desktop.local.toml'
     previous = load_settings(root)
@@ -149,7 +173,7 @@ def load_settings(root):
     if value['snow_directory'] and candidate.is_file():value['qq_config']=str(candidate.resolve())
     native=config.get('wechat_native',{});value['wechat_enabled']=bool(native.get('enabled'))
     if native.get('config') and (Path(root)/native['config']).exists():
-        from desktop_gateway.wechat_accounts import selected
+        from bridge.wechat_accounts import selected
         wx=selected((Path(root)/native['config']).resolve())
         value.update(wechat_exe=wx.get('exe_path',''),wechat_root=wx.get('db_root',''),wechat_account=wx.get('account',''),
             wechat_id=wx.get('bot_id',''),wechat_groups='\n'.join(v for v in wx.get('groups',[]) if v.endswith('@chatroom')),
@@ -158,7 +182,7 @@ def load_settings(root):
 
 
 def supported_wechat_dll(executable):
-    from desktop_gateway.wechat_transport import wechat_version_profiles
+    from bridge.wechat_transport import wechat_version_profiles
 
     exe=Path(executable).expanduser().resolve()
     if exe.name.casefold()!='weixin.exe' or not exe.is_file():raise ValueError('请选择 Windows 微信的 Weixin.exe')
@@ -174,7 +198,7 @@ def supported_wechat_dll(executable):
 def validate_settings(root,value):
     from .portable_config import migrate_snow_password
     root=Path(root);value=migrate_snow_password(value);value['server_url']=normalize_address(value.get('server_url'))
-    from desktop_gateway.channel_policy import channel_ids
+    from bridge.channel_policy import channel_ids
     value['qq_channels']=channel_ids(value.get('qq_channels',[]),'qq')
     value['qq_contacts']=channel_ids(value.get('qq_contacts',[]),'qq','private')
     value['wechat_contacts']=channel_ids(value.get('wechat_contacts',[]),'wechat','private')
@@ -193,7 +217,7 @@ def validate_settings(root,value):
         value['snow_directory']=str(directory)
         if not isinstance(value.get('snow_password'),str) or not value['snow_password']:
             raise ValueError('请首次填写 Snow 管理密码，保存后自动登录')
-        from desktop_gateway.snowluma import SnowLuma
+        from bridge.snowluma import SnowLuma
         SnowLuma({'directory':value['snow_directory'],'api_url':value['snow_api'],'password':value['snow_password']},value['qq_id'])
     if value.get('wechat_enabled'):
         dll,digest=supported_wechat_dll(value['wechat_exe'])
@@ -213,7 +237,7 @@ def write_settings(root,value):
     if config_path(root) is None:bind(root,root/'PhoeyainCli.json')
     path=root/'desktop.local.toml'
     if not path.exists():
-        from desktop_gateway.channel_history import update_requests
+        from bridge.channel_history import update_requests
 
         # Imported selections are new to this runtime, even though they are
         # already present in the portable configuration.
@@ -232,7 +256,7 @@ def write_settings(root,value):
         text+=f'\n[qq.snowluma]\ndirectory = {quote(value["snow_directory"])}\napi_url = {quote(value["snow_api"])}\nsettings_file = {quote(config_path(root))}\n'
     if native:save(root/'wechat.local.json',native)
     # Old saved selections must not override a newly chosen machine/account.
-    from desktop_gateway.configuration import persist_configuration
+    from bridge.configuration import persist_configuration
     persist_configuration(root,{'server_url':value['server_url'],'qq':None,'wechat':None})
     for name in ['qq-account.json','wechat-account.json']:(root/'data'/name).unlink(missing_ok=True)
     preferences=root/'data/gateway-preferences.json'

@@ -5,8 +5,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from desktop_gateway.configuration import ConfigurationController,validate_configuration
-from desktop_gateway.connection_preferences import ConnectionPreferences
+from bridge.configuration import ConfigurationController,validate_configuration
+from bridge.connection_preferences import ConnectionPreferences
 
 
 def fake_configuration(tmp_path,monkeypatch):
@@ -19,8 +19,8 @@ def fake_configuration(tmp_path,monkeypatch):
     native={'db_root':str(root),'account':'wxid_test','bot_id':'wxid_test','process_id':22,
             'exe_path':'unused.exe','desktop_config':'desktop.local.toml'}
     (tmp_path/'wechat.local.json').write_text(json.dumps(native),encoding='utf-8')
-    monkeypatch.setattr('desktop_gateway.wechat_accounts.instances',lambda _: [22,23])
-    monkeypatch.setattr('desktop_gateway.snowluma.SnowLuma.request',lambda *a,**kw:{'list':[{'pid':11,'account':{'uin':'123456789'}}]})
+    monkeypatch.setattr('bridge.wechat_accounts.instances',lambda _: [22,23])
+    monkeypatch.setattr('bridge.snowluma.SnowLuma.request',lambda *a,**kw:{'list':[{'pid':11,'account':{'uin':'123456789'}}]})
     draft={'server_url':'ws://127.0.0.1:18710','qq':{'uin':'123456789','pid':11},'wechat':{'account':'wxid_test','pid':22}}
     return config,draft
 
@@ -34,7 +34,7 @@ def test_preflight_reuses_current_wechat_session_without_new_attach_check(tmp_pa
 
 def test_preflight_checks_account_identity_without_consulting_alert_history(tmp_path,monkeypatch):
     config,draft=fake_configuration(tmp_path,monkeypatch)
-    monkeypatch.setattr('desktop_gateway.security_health.defender_frida_alerts',lambda: (_ for _ in ()).throw(AssertionError('history must not gate connection')))
+    monkeypatch.setattr('bridge.security_health.defender_frida_alerts',lambda: (_ for _ in ()).throw(AssertionError('history must not gate connection')))
     draft['wechat']={'account':'wxid_other','pid':23}
     assert validate_configuration(config,draft)['wechat']['account']=='wxid_other'
     draft['wechat']['pid']=999
@@ -43,13 +43,13 @@ def test_preflight_checks_account_identity_without_consulting_alert_history(tmp_
 
 
 def test_save_keeps_disabled_platform_selections_without_starting_them(tmp_path,monkeypatch):
-    from desktop_gateway.configuration import persist_configuration
+    from bridge.configuration import persist_configuration
     config,draft=fake_configuration(tmp_path,monkeypatch)
     previous={**draft,'wechat':{**draft['wechat'],'bot_id':'wxid_test'}}
     persist_configuration(tmp_path,previous)
     def unexpected(*args):raise AssertionError('Disabled platforms must remain untouched')
-    monkeypatch.setattr('desktop_gateway.snowluma.SnowLuma.request',unexpected)
-    monkeypatch.setattr('desktop_gateway.wechat_accounts.instances',unexpected)
+    monkeypatch.setattr('bridge.snowluma.SnowLuma.request',unexpected)
+    monkeypatch.setattr('bridge.wechat_accounts.instances',unexpected)
     plan=validate_configuration(config,{'server_url':'wss://example.test','qq':None,'wechat':None},enabled={'qq':False,'wechat':False})
     assert plan['qq']==previous['qq'] and plan['wechat']==previous['wechat']
 
@@ -80,8 +80,8 @@ def test_uniform_save_persists_all_settings_then_refreshes_all_enabled_connectio
 
 
 def test_same_account_transport_refresh_keeps_native_sender_and_reader_alive(tmp_path,monkeypatch):
-    from desktop_gateway import wechat
-    from desktop_gateway.unified import WeChatAdapter
+    from bridge import wechat
+    from bridge.unified import WeChatAdapter
     config=tmp_path/'wechat.local.json';group='123456789@chatroom'
     (tmp_path/'PhoeyainCli.json').write_text(json.dumps({'settings':{'wechat_id':'wxid_test','wechat_groups':group}}),encoding='utf-8')
     config.write_text(json.dumps({'account':'wxid_test','bot_id':'wxid_test','process_id':22,'groups':[group],
@@ -95,10 +95,10 @@ def test_same_account_transport_refresh_keeps_native_sender_and_reader_alive(tmp
         def close(self):self.alive=False;calls.append('native-close')
     monkeypatch.setattr(wechat,'build_reader',lambda *args:reader)
     monkeypatch.setattr(wechat,'NativeSender',Native)
-    monkeypatch.setattr('desktop_gateway.wechat_accounts.instances',lambda _: [22])
-    monkeypatch.setattr('desktop_gateway.wechat_images.WeChatImages',lambda *a,**kw:None)
-    monkeypatch.setattr('desktop_gateway.wechat_originals.WeChatOriginals',lambda *a,**kw:None)
-    monkeypatch.setattr('desktop_gateway.wechat_video.WeChatVideos',lambda *a,**kw:None)
+    monkeypatch.setattr('bridge.wechat_accounts.instances',lambda _: [22])
+    monkeypatch.setattr('bridge.wechat_images.WeChatImages',lambda *a,**kw:None)
+    monkeypatch.setattr('bridge.wechat_originals.WeChatOriginals',lambda *a,**kw:None)
+    monkeypatch.setattr('bridge.wechat_video.WeChatVideos',lambda *a,**kw:None)
     async def run():
         async def status(*args):pass
         async def send(*args):pass
@@ -123,7 +123,7 @@ def test_same_account_transport_refresh_keeps_native_sender_and_reader_alive(tmp
 def test_refresh_waits_for_native_send_and_saves_receipt_before_closing_transport(tmp_path):
     import hashlib
     import threading
-    from desktop_gateway.wechat import Journal,serve_connection
+    from bridge.wechat import Journal,serve_connection
     group='123456789@chatroom';entered=threading.Event();release=threading.Event();calls=[]
     seq='wechat-send:'+'a'*32;text='isolated fake message'
     class Native:
@@ -159,7 +159,7 @@ def test_refresh_waits_for_native_send_and_saves_receipt_before_closing_transpor
 def test_scoped_server_reload_does_not_touch_desktop_adapters(tmp_path):
     import asyncio
     from types import SimpleNamespace
-    from desktop_gateway.configuration import ConfigurationController
+    from bridge.configuration import ConfigurationController
 
     path=tmp_path/'desktop.local.toml'
     path.write_text('[server]\nurl="ws://127.0.0.1:18710"\ntoken="new-test-token"\n',encoding='utf-8')

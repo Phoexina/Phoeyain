@@ -4,7 +4,7 @@ import json
 import os
 from pathlib import Path
 import subprocess
-from phoeyain_cli.runtime import external_output
+from bridge.runtime import external_output
 
 
 def defender_frida_alerts():

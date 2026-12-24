@@ -1,6 +1,6 @@
 """Paging must never drop hidden permissions or silently add search results."""
 from PySide6.QtWidgets import QApplication
-from phoeyain_cli.channel_picker import QQChannels
+from ui.channel_picker import QQChannels
 
 
 def test_confirmation_and_paging_preserve_full_selection():

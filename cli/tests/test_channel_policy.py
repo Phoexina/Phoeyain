@@ -2,9 +2,9 @@ import asyncio
 import json
 from types import SimpleNamespace
 
-from desktop_gateway.channel_policy import ChannelPolicy
-from desktop_gateway.unified import Gateway
-from desktop_gateway.normalize import from_onebot
+from bridge.channel_policy import ChannelPolicy
+from bridge.unified import Gateway
+from bridge.normalize import from_onebot
 from messaging.commands import qq_native_command
 from messaging.protocol import SCHEMA
 from websockets.asyncio.server import serve

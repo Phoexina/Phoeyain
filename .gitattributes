@@ -3,4 +3,4 @@
 *.ico binary
 *.ps1 text eol=crlf
 server/app/static/vendor/** -text
-cli/desktop_gateway/vendor/** -text whitespace=cr-at-eol
+cli/bridge/vendor/** -text whitespace=cr-at-eol

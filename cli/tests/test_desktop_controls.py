@@ -3,8 +3,8 @@ from dataclasses import dataclass
 import json
 from types import SimpleNamespace
 import pytest
-from desktop_gateway.connection_preferences import ConnectionPreferences
-from desktop_gateway.desktop_controls import DesktopControls,accounts
+from bridge.connection_preferences import ConnectionPreferences
+from bridge.desktop_controls import DesktopControls,accounts
 
 
 def test_accounts_only_expose_verified_uins_and_pids():
@@ -59,7 +59,7 @@ def test_selection_switches_only_qq_and_persists(tmp_path):
 
 def test_stop_snow_disables_qq_then_start_restores_previous_qq_without_touching_wechat(tmp_path,monkeypatch):
     controller,hub,status,calls=fixture(tmp_path);stops=[]
-    monkeypatch.setattr('desktop_gateway.snow_process.stop_tree',lambda directory:stops.append(directory))
+    monkeypatch.setattr('bridge.snow_process.stop_tree',lambda directory:stops.append(directory))
     asyncio.run(controller.execute({'action':'snow.stop'}))
     assert stops==[tmp_path] and status.value['control']['phase']=='done'
     assert hub.preferences.enabled==dict(server=True,snow=False,qq=False,wechat=True)
@@ -87,7 +87,7 @@ def test_unresolved_selection_rolls_back_to_original_account(tmp_path,monkeypatc
     controller,hub,status,calls=fixture(tmp_path)
     snow=hub.adapters['qq'].snow
     async def no_delay(*args):pass
-    monkeypatch.setattr('desktop_gateway.desktop_controls.asyncio.sleep',no_delay)
+    monkeypatch.setattr('bridge.desktop_controls.asyncio.sleep',no_delay)
     def request(path,method='GET'):
         calls.append((path,method))
         return {'list':[{'pid':10,'account':{'uin':'123456789'},'connected':True},

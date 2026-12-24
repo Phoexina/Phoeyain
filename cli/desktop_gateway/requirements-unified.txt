@@ -1,2 +1,0 @@
--r requirements-wechat.txt
--r requirements-ui.txt

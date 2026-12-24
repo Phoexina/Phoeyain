@@ -1,6 +1,6 @@
 import json
 import pytest
-from desktop_gateway.wechat_accounts import discover,selected,save_selection
+from bridge.wechat_accounts import discover,selected,save_selection
 
 
 def config(tmp_path):

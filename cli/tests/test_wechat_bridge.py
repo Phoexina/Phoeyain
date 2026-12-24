@@ -5,9 +5,9 @@ from datetime import timedelta
 from unittest.mock import AsyncMock
 from types import SimpleNamespace
 import pytest
-from desktop_gateway.wechat import Journal,event_id,serve_connection
-from desktop_gateway.wechat_group_names import group_nicknames
-from desktop_gateway.wechat_transport import message_body,mention_targets,sticker_images,system_notice
+from bridge.wechat import Journal,event_id,serve_connection
+from bridge.wechat_group_names import group_nicknames
+from bridge.wechat_transport import message_body,mention_targets,sticker_images,system_notice
 
 GROUP='123456789@chatroom'
 SESSION='wechat:group:'+GROUP
@@ -55,7 +55,7 @@ def test_wechat_sticker_legacy_cdn_returns_verified_inline_image(monkeypatch, tm
     import base64
     import hashlib
     from io import BytesIO
-    from desktop_gateway import wechat_stickers
+    from bridge import wechat_stickers
 
     data=b'GIF89a'+b's'*(2_062_522-6)
     digest=hashlib.md5(data).hexdigest()
@@ -125,8 +125,8 @@ def test_system_notice_and_unresolved_sender_do_not_block_later_messages(tmp_pat
     assert not journal.pending()
 
 def test_new_wechat_channel_queues_the_requested_24_hours_as_one_batch(tmp_path):
-    from desktop_gateway.channel_policy import ChannelPolicy
-    from desktop_gateway.unified import Outbox
+    from bridge.channel_policy import ChannelPolicy
+    from bridge.unified import Outbox
 
     ticket='a'*32
     midnight=1795622400
@@ -175,8 +175,8 @@ def test_new_wechat_channel_queues_the_requested_24_hours_as_one_batch(tmp_path)
 def test_wechat_resends_recent_messages_without_retaining_delivered_state(tmp_path):
     import time
 
-    from desktop_gateway.normalize import from_wechat
-    from desktop_gateway.unified import Outbox
+    from bridge.normalize import from_wechat
+    from bridge.unified import Outbox
 
     account='wxid_bot'
     stamp=int(time.time())

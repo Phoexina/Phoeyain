@@ -1,4 +1,4 @@
-from desktop_gateway.security_health import snapshot
+from bridge.security_health import snapshot
 
 
 def test_history_is_diagnostic_only():

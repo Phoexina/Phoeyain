@@ -13,7 +13,7 @@ from pathlib import Path
 import re
 import struct
 import subprocess
-from phoeyain_cli.runtime import external_run
+from bridge.runtime import external_run
 import time
 
 from cryptography.hazmat.primitives.ciphers import Cipher,algorithms,modes

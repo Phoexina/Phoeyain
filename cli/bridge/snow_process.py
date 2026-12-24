@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 import subprocess
 import sys
-from phoeyain_cli.runtime import external_output,external_run
+from bridge.runtime import external_output,external_run
 
 
 @contextmanager

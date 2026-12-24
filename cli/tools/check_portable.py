@@ -12,8 +12,8 @@ import time
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
-from desktop_gateway.debug import request
-from phoeyain_cli.ui import process_alive
+from bridge.debug import request
+from ui.window import process_alive
 from websockets.asyncio.server import serve
 
 

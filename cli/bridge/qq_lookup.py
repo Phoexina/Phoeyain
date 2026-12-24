@@ -10,7 +10,7 @@ from .local_tools import save
 
 async def lookup(config,account,query):
     if not isinstance(query,str) or not re.fullmatch(r'[1-9][0-9]{4,11}',query):raise ValueError('请输入有效的 QQ 号码')
-    from phoeyain_cli.snow_config import onebot
+    from bridge.snow_config import onebot
     settings=onebot(config)
     if settings.get('qq_id')!=account:raise ValueError('QQ 配置账号已变化，请重新选择')
     from websockets.asyncio.client import connect

@@ -8,7 +8,7 @@ from PySide6.QtGui import QImage,QPainter
 
 
 ROOT=Path(__file__).resolve().parents[1]
-ASSETS=ROOT/'phoeyain_cli/assets'
+ASSETS=ROOT/'ui/assets'
 SIZES=(16,20,24,32,40,48,64,96,128,256)
 
 

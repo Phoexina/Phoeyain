@@ -3,9 +3,9 @@ from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
 import threading
 import tomllib
 
-from desktop_gateway.snowluma import SnowLuma
-from phoeyain_cli.connection_settings import load_settings,write_settings,point_snow_settings
-from phoeyain_cli.portable_config import bind,read,update
+from bridge.snowluma import SnowLuma
+from bridge.connection_settings import load_settings,write_settings,point_snow_settings
+from bridge.portable_config import bind,read,update
 
 
 def test_new_instances_login_from_only_portable_json(tmp_path):

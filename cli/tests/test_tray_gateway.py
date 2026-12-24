@@ -5,9 +5,9 @@ from types import SimpleNamespace
 
 import pytest
 
-from desktop_gateway.snowluma import SnowLuma, SnowError
-from desktop_gateway.tray_worker import DesktopStatus
-from desktop_gateway.unified import Gateway
+from bridge.snowluma import SnowLuma, SnowError
+from bridge.tray_worker import DesktopStatus
+from bridge.unified import Gateway
 
 
 def test_desktop_commands_are_instance_scoped_and_status_has_no_credentials(tmp_path):
@@ -72,7 +72,7 @@ def test_snow_reconnects_after_pid_changes_only_with_unique_local_identity(tmp_p
             bot.update(connected=True, uin='123456789', status='online')
         return {'list': [bot, unknown, other]}
 
-    monkeypatch.setattr('desktop_gateway.snowluma.locate_account_processes', locate)
+    monkeypatch.setattr('bridge.snowluma.locate_account_processes', locate)
     snow.request = request
     if verified == {21}:
         asyncio.run(snow.ensure(lambda *args: None))
@@ -85,7 +85,7 @@ def test_snow_reconnects_after_pid_changes_only_with_unique_local_identity(tmp_p
 
 
 def test_local_qq_identity_excludes_shared_account_holder(tmp_path, monkeypatch):
-    from desktop_gateway import qq_identity
+    from bridge import qq_identity
 
     for account in ('123456789', '987654321'):
         database = tmp_path / account / 'nt_qq/nt_db/nt_msg.db'
@@ -109,7 +109,7 @@ def test_manual_retry_interrupts_backoff_without_replaying_messages():
 
 def test_native_sender_close_keeps_code_resident_before_detach():
     import threading
-    from desktop_gateway.wechat_transport import NativeSender
+    from bridge.wechat_transport import NativeSender
     calls=[]
     sender=NativeSender.__new__(NativeSender)
     sender.lock=threading.Lock();sender.alive=True
@@ -121,7 +121,7 @@ def test_native_sender_close_keeps_code_resident_before_detach():
 
 def test_native_close_waits_until_current_send_has_finished():
     import threading
-    from desktop_gateway.wechat_transport import NativeSender
+    from bridge.wechat_transport import NativeSender
     calls=[];entered=threading.Event();finished=threading.Event()
     sender=NativeSender.__new__(NativeSender)
     sender.lock=threading.Lock();sender.alive=True
@@ -139,7 +139,7 @@ def test_native_close_waits_until_current_send_has_finished():
 
 
 def test_status_reader_file_lock_does_not_stop_native_connections(tmp_path,monkeypatch):
-    from desktop_gateway import tray_worker
+    from bridge import tray_worker
     status=DesktopStatus(tmp_path);replace=tray_worker.os.replace;calls=[]
     def transient(source,target):
         calls.append(1)

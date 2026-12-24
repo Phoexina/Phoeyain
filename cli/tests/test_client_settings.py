@@ -8,15 +8,15 @@ import threading
 
 import pytest
 
-from desktop_gateway.server_settings import configured_address,normalize_address,probe_address,save_address
-from desktop_gateway.unified import Gateway
-from phoeyain_cli.settings import startup_settings
+from bridge.server_settings import configured_address,normalize_address,probe_address,save_address
+from bridge.unified import Gateway
+from bridge.settings import startup_settings
 
 
 @pytest.mark.parametrize('version', ['4.2.0.52', '4.2.1.11'])
 def test_wechat_selection_checks_profile_digest(tmp_path, monkeypatch, version):
-    from desktop_gateway import wechat_transport
-    from phoeyain_cli.connection_settings import supported_wechat_dll
+    from bridge import wechat_transport
+    from bridge.connection_settings import supported_wechat_dll
 
     exe=tmp_path/'Weixin.exe'
     exe.touch()
@@ -84,7 +84,7 @@ def test_startup_updates_only_owned_logon_task_without_stopping_live_processes(t
 
 
 def test_gateway_exit_drains_qq_before_stopping_snow(tmp_path,monkeypatch):
-    import desktop_gateway.unified as unified
+    import bridge.unified as unified
     path=tmp_path/'desktop.local.toml'
     path.write_text('[server]\nurl="ws://127.0.0.1:18710"\ntoken="test"\n[qq]\nenabled=true\n',encoding='utf-8')
     async def run():
@@ -96,7 +96,7 @@ def test_gateway_exit_drains_qq_before_stopping_snow(tmp_path,monkeypatch):
                 finally:await asyncio.sleep(.01);calls.append('drained')
         async def idle(*args):await asyncio.Event().wait()
         monkeypatch.setattr(unified,'QQAdapter',Adapter)
-        monkeypatch.setattr('desktop_gateway.snow_process.stop_tree',lambda path:calls.append('stop-snow'))
+        monkeypatch.setattr('bridge.snow_process.stop_tree',lambda path:calls.append('stop-snow'))
         hub=Gateway(path);hub.uplink=idle;hub.snow_monitor=idle;hub.snow_managed=True
         task=asyncio.create_task(hub.run());await asyncio.wait_for(started.wait(),.3)
         task.cancel();await asyncio.gather(task,return_exceptions=True)

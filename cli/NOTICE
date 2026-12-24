@@ -4,9 +4,9 @@ Copyright 2026 PhoeyainCli contributors.
 Extracted from the Phoeyain v2 desktop gateway. Companion AI/server code and
 personal runtime data are not included.
 
-desktop_gateway/vendor/replica_db.py derives from wechatauto-replica 1.2.4.4
+bridge/vendor/replica_db.py derives from wechatauto-replica 1.2.4.4
 (Apache-2.0). Its original license and local modification notice are retained
-in desktop_gateway/vendor/replica-LICENSE and desktop_gateway/vendor/NOTICE.
+in bridge/vendor/replica-LICENSE and bridge/vendor/NOTICE.
 
 SnowLuma, QQ and WeChat are separately installed external applications; they
 and their binaries are not included or relicensed by this project. Python,

@@ -2,8 +2,8 @@ import asyncio
 
 import pytest
 
-from desktop_gateway.connection_preferences import ConnectionPreferences
-from desktop_gateway.unified import Gateway
+from bridge.connection_preferences import ConnectionPreferences
+from bridge.unified import Gateway
 
 
 def setting(seconds=30,**enabled):
@@ -45,7 +45,7 @@ def test_all_components_use_exact_same_fixed_interval(tmp_path,monkeypatch):
         observed=[]
         async def timeout(awaitable,seconds):
             observed.append(seconds);awaitable.close();raise TimeoutError()
-        monkeypatch.setattr('desktop_gateway.connection_preferences.asyncio.wait_for',timeout)
+        monkeypatch.setattr('bridge.connection_preferences.asyncio.wait_for',timeout)
         for name in p.enabled:await p.delay(name)
         assert observed==[300,300,300,300]
     asyncio.run(run())
@@ -78,7 +78,7 @@ def test_disable_one_connection_keeps_other_worker_and_reenable_starts_once(tmp_
 
 
 def test_gateway_shutdown_waits_for_native_cleanup_without_second_cancel(tmp_path,monkeypatch):
-    import desktop_gateway.unified as unified
+    import bridge.unified as unified
     config=tmp_path/'desktop.local.toml'
     config.write_text('[server]\nurl="ws://127.0.0.1:8710"\ntoken="test"\n[qq]\nenabled=true\nurl="ws://127.0.0.1:3001"\ntoken="test"\nbot_id="123456789"\n',encoding='utf-8')
     async def run():

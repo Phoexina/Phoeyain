@@ -6,8 +6,8 @@ from pathlib import Path
 import subprocess
 import time
 
-from desktop_gateway.local_tools import save
-from desktop_gateway.server_settings import probe_address
+from bridge.local_tools import save
+from bridge.server_settings import probe_address
 from .runtime import external_run
 
 
@@ -61,7 +61,7 @@ def main(argv=None):
         if args.action=='startup':result=startup_settings(args.project,None if args.enabled is None else args.enabled=='true')
         elif args.action=='server-test':result=probe_address(args.url)
         else:
-            from desktop_gateway.configuration import validate_configuration,persist_configuration
+            from bridge.configuration import validate_configuration,persist_configuration
             draft=json.loads(args.draft.read_text(encoding='utf-8'))
             plan=validate_configuration(args.config,draft,legacy=True)
             persist_configuration(args.config.parent,plan)
