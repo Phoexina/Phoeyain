@@ -85,7 +85,7 @@ def prompt_catalog():
                 ("校验与正文 · System", REVIEW_AND_REPLY_PROMPT),
                 ("校验与正文 · MaiBot 模板", WRITE_TEMPLATE),
                 ("正文撰写 · 新消息补充", REPLY_UPDATES_PROMPT),
-                ("规划与检查 · 发送前检查", REPLY_UPDATE_EDITOR_PROMPT)),
+                ("Flash · 发送前检查", REPLY_UPDATE_EDITOR_PROMPT)),
         ]},
         section("persona-guidance", "人物与心情", ("权限边界", RULES), ("人物关系与称呼", RELATIONSHIP_PROMPT),
                 ("当天自动心情变化", MOOD_HISTORY_GUIDANCE), ("想念群友", MOOD_MISSES_GROUP), ("想念管理员", MOOD_MISSES_ADMINS),

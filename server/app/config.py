@@ -9,6 +9,39 @@ from urllib.parse import urlsplit
 from zoneinfo import ZoneInfo
 
 
+LUNA = "gpt-6-luna"
+MINI = "gpt-5.4-mini"
+DEFAULT_FLASH = (LUNA, MINI, "MiniMax-M3.1-Flash", "glm-5.3-flash", "deepseek-flash")
+DEFAULT_VISION = ("MiniMax-M3.1-Flash", "MiniMax-M3")
+
+
+def ordered_backends(backends, config, route):
+    if route is None:
+        return backends
+    key = {"flash": "flash_models", "reply": "reply_models", "vision": "image_models"}[route]
+    if key in config:
+        order = config[key]
+        if not isinstance(order, list) or any(not isinstance(n, str) or not n.strip() for n in order):
+            raise ValueError(f"data/models.toml 的 {key} 需要填写模型名称列表")
+        order = list(dict.fromkeys(n.strip() for n in order))
+        if set(order) - {b["model"] for b in backends}:
+            raise ValueError(f"data/models.toml 的 {key} 引用了未定义的模型")
+    elif route == "flash":
+        order = DEFAULT_FLASH
+        if not any(b["model"] == LUNA for b in backends):
+            backends = backends + [dict(b, model=LUNA) for b in backends
+                if b["base_url"].rstrip("/") == "https://api.openai.com/v1" and b["model"] == MINI]
+    elif route == "vision":
+        preferred = config.get("image_model", "")
+        if not isinstance(preferred, str):
+            raise ValueError("data/models.toml 的 image_model 需要填写模型名称")
+        return sorted((b for b in backends if b["model"] in DEFAULT_VISION),
+                      key=lambda b: b["model"] != preferred.strip())
+    else:
+        return [b for b in backends if b["model"] not in (LUNA, MINI)]
+    return [b for name in order for b in backends if b["model"] == name]
+
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -61,12 +94,13 @@ class Settings:
 
     def backends(self, purpose: str = "chat", *, images: bool = False, route: str | None = None) -> list[dict[str, str]]:
         """Read provider priority and keys from local configuration or the environment."""
+        route = "vision" if images else route
         path = self.data_dir / "models.toml"
         try:
             with path.open("rb") as file:
                 config = tomllib.load(file)
         except FileNotFoundError:
-            return [self.backend(purpose)]
+            return ordered_backends([self.backend(purpose)], {}, route)
         except (OSError, ValueError):
             raise ValueError("无法读取 data/models.toml 模型配置") from None
         models = config.get("models")
@@ -100,16 +134,4 @@ class Settings:
                     raise ValueError(f"模型配置第 {number} 项需要填写密钥环境变量名")
                 key = os.getenv(key_env, "").strip()
             backends.append({"base_url": url, "model": item["model"].strip(), "api_key": key})
-        order_key = "image_models" if images else f"{route}_models" if route else None
-        if order_key in config:
-            order = config[order_key]
-            if not isinstance(order, list) or any(not isinstance(name, str) or not name.strip() for name in order):
-                raise ValueError(f"data/models.toml 的 {order_key} 需要填写模型名称列表")
-            backends = [backend for name in dict.fromkeys(name.strip() for name in order)
-                        for backend in backends if backend["model"] == name]
-        elif images:
-            image_model = config.get("image_model", "")
-            if not isinstance(image_model, str):
-                raise ValueError("data/models.toml 的 image_model 需要填写模型名称")
-            backends.sort(key=lambda backend: backend["model"] != image_model.strip())
-        return backends
+        return ordered_backends(backends, config, route)

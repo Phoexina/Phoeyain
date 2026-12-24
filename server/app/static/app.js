@@ -1300,7 +1300,7 @@ function setSelfRuleEditing(editing){
 }
 function renderSelfModels(models={}){
   const list=$('#self-model-list');
-  list.replaceChildren(...[['planner','规划与检查'],['reply','正文'],['vision','识图']].map(([key,label])=>{
+  list.replaceChildren(...[['planner','Flash'],['reply','正文'],['vision','图像识别']].map(([key,label])=>{
     const entry=node('div');entry.append(node('dt',label),node('dd',models[key]||'尚无记录'));
     return entry;
   }));

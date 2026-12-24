@@ -17,25 +17,27 @@ $env:PHOEYAIN_LLM_API_KEY = Read-Host "模型密钥" -MaskInput
 
 上面的掩码输入需要 PowerShell 7。请使用两个不同的随机令牌。管理台使用管理令牌，桌面网关使用频道令牌。管理员可访问私密资料，请勿直接对公网开放管理端口。
 
-## 模型
+## 模型队列
 
-单模型连接可使用上面的环境变量。完整对话需要可用的规划和正文模型。在数据目录建立 `models.toml` 可配置多个后端。下列示例中的地址和模型需按自己的服务调整，密钥通过同名环境变量提供。规划和检查的候选顺序定义在 [inference.py](app/inference.py) 中。
+复制 [models.example.toml](models.example.toml) 到数据目录，命名为 `models.toml`。在文件开头定义三个队列，按从左到右的顺序尝试。多个队列可以引用同一模型，地址和密钥只需配置一次。
+
+| 配置项 | 用途 |
+| --- | --- |
+| `flash_models` | 接话规划、主动选频道与规划、发送前检查、表达筛选与学习、跨组记忆输出检查 |
+| `reply_models` | 规划校验和正文、工具调用、短期摘要、长期记忆整理与日记正文 |
+| `image_models` | 图片和表情包识别、查看原图 |
 
 ```toml
-reply_models = ["your-reply-model"]
-
-[[models]]
-model = "glm-5.3-flash"
-base_url = "https://example.invalid/v1"
-api_key_env = "PLANNER_API_KEY"
-
-[[models]]
-model = "your-reply-model"
-base_url = "https://example.invalid/v1"
-api_key_env = "WRITER_API_KEY"
+flash_models = ["planner", "fast"]
+reply_models = ["writer", "fast"]
+image_models = ["vision"]
 ```
 
-模型需支持工具调用。语音识别、合成与外部聊天平台需要另外准备模型文件或第三方服务。可选依赖见 [部署依赖](deploy/server/requirements.txt)。
+把示例中的名称换成服务商实际提供的模型名，逐一填写文件中的 `[[models]]`。规划和正文需要工具调用能力，图像识别只填写支持图片输入的模型。使用 `image_models = []` 可关闭识图。显式列表不会自动补充其他模型，失败只在本队列内切换。各队列使用同一份模型配置，日记绘图单独由绘图接口处理。
+
+未指定 `flash_models` 时沿用原规划与检查的顺序，依次尝试 gpt-6-luna、gpt-5.4-mini、MiniMax-M3.1-Flash、glm-5.3-flash、deepseek-flash。原有官方 Mini 配置会尝试共用凭据调用 Luna。只想使用指定模型时请显式列出。未指定正文列表时按后端声明顺序过滤掉 Luna 和 Mini。未指定识图列表时仅尝试原先支持的两个 MiniMax 模型。
+
+没有 `models.toml` 时使用环境变量配置的单个后端，仍受上述默认筛选规则约束。语音识别、合成与外部聊天平台需要另外准备模型文件或第三方服务。可选依赖见 [部署依赖](deploy/server/requirements.txt)。
 
 ## Docker
 

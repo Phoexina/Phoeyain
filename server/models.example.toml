@@ -1,0 +1,24 @@
+# 替换示例模型名和地址，并在服务进程中设置对应的密钥环境变量。
+flash_models = ["planner", "fast"]
+reply_models = ["writer", "fast"]
+image_models = ["vision"]
+
+[[models]]
+model = "planner"
+base_url = "https://example.invalid/v1"
+api_key_env = "PLANNER_API_KEY"
+
+[[models]]
+model = "fast"
+base_url = "https://example.invalid/v1"
+api_key_env = "FAST_API_KEY"
+
+[[models]]
+model = "writer"
+base_url = "https://example.invalid/v1"
+api_key_env = "WRITER_API_KEY"
+
+[[models]]
+model = "vision"
+base_url = "https://example.invalid/v1"
+api_key_env = "VISION_API_KEY"

@@ -14,24 +14,19 @@ import httpx
 
 from .behavior import current_run
 from .call_log import write
-from .config import Settings
+from .config import DEFAULT_VISION, LUNA, MINI, Settings
 from .qq_images import DownloadedImage, image_mime
 from .prompt_settings import Prompt, prompt_snapshot
 from .tool_docs import model_tools
 
 
-IMAGE_MODELS = {"MiniMax-M3.1-Flash", "MiniMax-M3"}
 IMAGE_RETRY_DELAY = 60
-FLASH_MODELS = ("MiniMax-M3.1-Flash", "glm-5.3-flash", "deepseek-flash")
-LUNA = "gpt-6-luna"
-MINI = "gpt-5.4-mini"
-PLANNING_AND_CHECK_MODELS = (LUNA, MINI, *FLASH_MODELS)
 GLM_MODEL = "glm-5.3"
-PLANNING_AND_CHECK_TASKS = {"reply_plan", "choose_channel", "reply_update"}
-FLASH_TASKS = PLANNING_AND_CHECK_TASKS | {"chat_context", "expression_select", "expression_learning", "recall_output_check"}
+PLAN_CONTEXT_TASKS = {"reply_plan", "choose_channel", "reply_update"}
+FLASH_TASKS = PLAN_CONTEXT_TASKS | {"chat_context", "expression_select", "expression_learning", "recall_output_check"}
 VISION_TASKS = {"image_caption", "image_view"}
 REPLY_TASKS = {"chat_reply", "reply_text"}
-MODEL_CONTEXT_TASKS = PLANNING_AND_CHECK_TASKS | REPLY_TASKS | VISION_TASKS
+MODEL_CONTEXT_TASKS = PLAN_CONTEXT_TASKS | REPLY_TASKS | VISION_TASKS
 FLASH_TIMEOUTS = {"reply_plan": 14, "choose_channel": 14, "expression_select": 8, "recall_output_check": 14,
                   "reply_update": 5}
 
@@ -42,6 +37,26 @@ class BackendUnavailable(RuntimeError):
 
 def backend_identity(backend):
     return backend["base_url"].rstrip("/"), backend["model"]
+
+
+def luna_input(messages):
+    items = []
+    for message in messages:
+        role = message["role"]
+        content = message.get("content")
+        if role == "tool":
+            items.append({"type": "function_call_output", "call_id": message["tool_call_id"], "output": content})
+            continue
+        if isinstance(content, list):
+            content = [{"type": "input_image", "image_url": part["image_url"]["url"]}
+                       if part["type"] == "image_url" else {"type": "input_text", "text": part["text"]}
+                       for part in content]
+        if content:
+            items.append({"role": role, "content": content})
+        for call in message.get("tool_calls") or []:
+            items.append({"type": "function_call", "call_id": call["id"],
+                          "name": call["function"]["name"], "arguments": call["function"]["arguments"]})
+    return items
 
 
 def luna_plan(data, tools):
@@ -58,12 +73,16 @@ def luna_plan(data, tools):
 
 def luna_result(data, tools, purpose):
     if data["status"] != "completed":
-        raise ValueError("Luna 规划与检查未完成")
-    if purpose == "reply_update":
+        raise ValueError("Luna 请求未完成")
+    if not tools:
         text, = [part["text"] for item in data["output"] if item["type"] == "message"
                  for part in item["content"] if part["type"] == "output_text"]
-        if json.loads(text) not in ({"action": "keep"}, {"action": "silent"}):
-            raise ValueError("发送前检查结果无效")
+        if purpose in FLASH_TASKS:
+            value = json.loads(text)
+            if not isinstance(value, dict):
+                raise ValueError("Flash 任务需要 JSON 对象")
+            if purpose == "reply_update" and value not in ({"action": "keep"}, {"action": "silent"}):
+                raise ValueError("发送前检查结果无效")
         message = {"role": "assistant", "content": text}
     else:
         message = luna_plan(data, tools)
@@ -93,12 +112,10 @@ def model_context_prompt(model, vision_model=None, repo=None):
 def model_stage(purpose, tools=None):
     if purpose in VISION_TASKS:
         return "vision"
-    if purpose in PLANNING_AND_CHECK_TASKS or (purpose in REPLY_TASKS and
+    if purpose in FLASH_TASKS or (purpose in REPLY_TASKS and
             any(t["function"]["name"] == "choose_channel" for t in tools or ())):
         return "planner"
-    if purpose in REPLY_TASKS:
-        return "reply"
-    return None
+    return "reply"
 
 
 class Inference:
@@ -157,47 +174,34 @@ class Inference:
 
     def supports_reply_planning(self) -> bool:
         try:
-            return any(b["model"] in PLANNING_AND_CHECK_MODELS and all(b.values()) for b in self.settings.backends())
+            return any(all(b.values()) for b in self.settings.backends(route="flash"))
         except ValueError:
             return False
 
     def _image_ready(self, backend):
-        return (backend["model"] in IMAGE_MODELS
-                and time.monotonic() >= self._image_retry_after.get(backend_identity(backend), 0))
+        return time.monotonic() >= self._image_retry_after.get(backend_identity(backend), 0)
 
     def supports_image_recognition(self) -> bool:
         try:
             return any(all(backend.values()) and self._image_ready(backend)
-                       for backend in self.settings.backends("chat", images=True))
+                       for backend in self.settings.backends(route="vision"))
         except ValueError:
             return False
 
     async def complete(self, messages: list[dict], tools: list[dict] | None = None, purpose: str = "chat") -> dict:
-        vision = purpose in VISION_TASKS
+        stage = model_stage(purpose, tools)
+        route = "flash" if stage == "planner" else stage
+        vision = route == "vision"
         try:
-            backend_purpose = "chat" if purpose in FLASH_TASKS | VISION_TASKS | REPLY_TASKS | {"daily_memory"} else purpose
-            route = "reply" if purpose in REPLY_TASKS else None
-            backends = [backend for backend in self.settings.backends(backend_purpose, images=vision, route=route) if all(backend.values())]
+            backends = [b for b in self.settings.backends(route=route) if all(b.values())]
         except ValueError as exc:
             raise BackendUnavailable(str(exc)) from None
         if vision:
-            backends = [backend for backend in backends if self._image_ready(backend)]
-        elif purpose in FLASH_TASKS:
-            if purpose in PLANNING_AND_CHECK_TASKS:
-                order = PLANNING_AND_CHECK_MODELS
-                # Reuse the official OpenAI account without duplicating its key on disk.
-                if not any(b["model"] == LUNA for b in backends):
-                    backends += [dict(b, model=LUNA) for b in backends
-                                 if backend_identity(b) == ("https://api.openai.com/v1", MINI)]
-            else:
-                order = FLASH_MODELS
-            backends = [backend for model in order for backend in backends if backend["model"] == model]
-        else:
-            backends = [backend for backend in backends if backend["model"] not in (LUNA, MINI)]
+            backends = [b for b in backends if self._image_ready(b)]
         if not backends:
             raise BackendUnavailable("尚未配置可用模型，请检查 data/models.toml 和对应的密钥环境变量。")
 
-        run_id = current_run.get() if purpose not in FLASH_TASKS | VISION_TASKS else ""
+        run_id = current_run.get() if route == "reply" else ""
         selected = self._selected.get()
         new_plan = purpose == "reply_text" and messages and messages[-1]["role"] != "tool"
         if run_id and selected and selected[0] == run_id and not new_plan:
@@ -251,7 +255,7 @@ class Inference:
                 input_messages.insert(0, {"role": "system", "content": context.lstrip()})
 
         payload = {"model": backend["model"], "messages": input_messages, "temperature": 0.65}
-        if backend["model"] in IMAGE_MODELS:
+        if backend["model"] in DEFAULT_VISION:
             payload.pop("temperature")
             payload["reasoning_split"] = True
             if backend["model"] == "MiniMax-M3.1-Flash":
@@ -270,7 +274,7 @@ class Inference:
         luna = backend["model"] == LUNA
         if luna:
             functions = payload.get("tools", [])
-            payload = {"model": LUNA, "input": input_messages, "store": False,
+            payload = {"model": LUNA, "input": luna_input(input_messages), "store": False,
                        "reasoning": {"effort": "medium"}}
             if purpose == "reply_update":
                 payload["text"] = {"format": {
@@ -278,7 +282,7 @@ class Inference:
                     "schema": {"type": "object", "additionalProperties": False, "required": ["action"],
                                "properties": {"action": {"type": "string", "enum": ["keep", "silent"]}}},
                 }}
-            else:
+            elif functions:
                 payload.update(tool_choice="auto", tools=[
                     {"type": "function", **tool["function"], "strict": False} for tool in functions])
 
