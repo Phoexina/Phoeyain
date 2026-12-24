@@ -1,6 +1,10 @@
 # PhoeyainCli
 
-PhoeyainCli 源自 Phoeyain v2 的 Windows 桌面网关。它在本机连接 QQ 和微信，通过 WebSocket 把选定频道的消息转发给 [Phoeyain 服务端](../server/README.md)，再将回复送回对应频道。对话生成和长期记忆由服务端处理。客户端可以和服务端部署在不同机器上。
+PhoeyainCli 源自 Phoeyain v2 的 Windows 桌面网关。它只负责消息收发和转发，不包含 Bot 业务逻辑，也不依赖特定的 Bot 架构。**只要接收端支持[网关消息协议](src/messaging/)，就可以独立使用 PhoeyainCli，无需部署 Phoeyain 服务端。**
+
+网关在本机连接 QQ 和微信，通过 WebSocket 转发选定频道的消息，并将回复送回对应频道。断线重连后，网关会尝试补取已接入频道最近 24 小时内的消息，实际可补取的范围取决于本机客户端可提供的历史记录。
+
+与 [Phoeyain 服务端](../server/README.md) 配合使用时，对话生成和长期记忆由服务端处理。网关和服务端可以部署在不同机器上。
 
 ## 功能特性
 
