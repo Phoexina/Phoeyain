@@ -1,8 +1,8 @@
 # Phoeyain 服务端
 
-Phoeyain 是一个带有持续身份、情绪和记忆的陪伴 AI。服务端负责接收频道消息、规划和生成回复、整理记忆，并提供网页管理台。[Windows 消息网关](../cli/README.md) 在本机连接 QQ 和微信，两端可以分开部署。
+Phoeyain 是一个带有持续身份、情绪和记忆的陪伴 AI。服务端负责接收频道消息、规划和生成回复、整理记忆，并提供网页管理台。[Windows 消息网关](../cli/README.md) 在本机连接 QQ 和微信，两端可以分开部署。服务端也可以直连官方 QQBot，为管理者保留一条独立于桌面网关的私聊频道。
 
-[本地运行](#本地运行) · [模型配置](#模型配置) · [小圈子配置指南](#小圈子配置指南) · [Docker 部署](#docker-部署) · [代码结构](#代码结构)
+[本地运行](#本地运行) · [模型配置](#模型配置) · [小圈子配置指南](#小圈子配置指南) · [官方 QQBot 防失联](#官方-qqbot-防失联) · [Docker 部署](#docker-部署) · [代码结构](#代码结构)
 
 ## 本地运行
 
@@ -91,7 +91,7 @@ Phoeyain 面向家人、朋友、同事等相对固定的小圈子。一个人�
 
 ### 3. 接入并设置频道
 
-群聊和私聊都按频道管理。下面以桌面 QQ 和微信为例。
+群聊和私聊都按频道管理。通过桌面网关接入 QQ 和微信时，按以下步骤操作。官方 QQBot 私聊请直接看[绑定步骤](#官方-qqbot-防失联)，无需加入网关名单。
 
 1. 在 [PhoeyainCli](../cli/README.md) 中查找目标，核对标识，点击「添加」。这一步决定哪些会话可以通过网关收发。新接入时可能补读近期消息并触发回复，首次验证建议使用测试群。
 2. 在管理台进入「长期记忆 → 频道」，点击「同步频道」。核对平台、标识和成员。服务端的「新增频道」用于按群号登记 QQ 群，单独登记不会让网关自动接入。
@@ -128,6 +128,37 @@ Phoeyain 面向家人、朋友、同事等相对固定的小圈子。一个人�
 - **人物**：同一个人从不同账号发言时，聊天记录是否对应同一份档案？专属称呼的方向是否正确？
 - **频道**：网关名单和服务端频道标识是否对应？频道所属组是否适合所有成员？不希望 Bot 主动开口的频道是否已设为 0？
 - **记忆**：用无敏感内容的测试事件检查可见分组。结合「行为日志」核对实际调用，避免仅凭一次回复或沉默判断权限是否生效。
+
+## 官方 QQBot 防失联
+
+官方 QQBot 由服务端直接收发消息，不依赖 PhoeyainCli、桌面 QQ 或 SnowLuma。绑定后，管理者平时就可以在 QQ 里私聊机器人。要在网关电脑关机时仍能联系 Phoeyain，请把服务端部署在另一台持续在线的机器上。
+
+### 绑定管理者私聊
+
+1. 在服务端设置官方机器人的应用 ID 和密钥，环境变量分别为 `PHOEYAIN_QQBOT_APP_ID` 和 `PHOEYAIN_QQBOT_APP_SECRET`。使用 Docker Compose 时可写入 `refer/deploy/server.env`。重新启动服务进程，或用 Compose 重新创建容器。
+2. 使用管理者身份登录管理台，通过 `POST /api/qqofficial/bind` 生成绑定指令。下面的 PowerShell 示例适用于本机端口 8710，在已设置管理令牌的终端中执行。
+3. 在 **10 分钟内**，用管理者自己的 QQ 账号将返回的完整指令私发给官方机器人。请勿将绑定指令发到群里或转给他人。
+4. 收到绑定确认后，通过 `GET /api/qqofficial/status` 核对状态。回到管理台「频道」页，检查官方 QQBot 私聊的所属权限组和主动发言设置。
+
+```powershell
+$base = 'http://127.0.0.1:8710/api'
+$headers = @{ 'X-Phoeyain-Client' = 'web' }
+$login = @{ token = $env:PHOEYAIN_ADMIN_TOKEN } | ConvertTo-Json
+Invoke-RestMethod "$base/login" -Method Post -Headers $headers -ContentType 'application/json' -Body $login -SessionVariable admin | Out-Null
+$binding = Invoke-RestMethod "$base/qqofficial/bind" -Method Post -Headers $headers -ContentType 'application/json' -Body '{}' -WebSession $admin
+$binding.command
+
+# 在 QQ 私聊中发送绑定指令并收到确认后，再执行下面一行
+Invoke-RestMethod "$base/qqofficial/status" -WebSession $admin
+```
+
+状态中的 `configured` 表示已配置应用凭据，`connected` 表示官方连接在线，`owner_bound` 表示当前应用已绑定接收人。三项均为 `true` 后，可在官方私聊中试发一条普通消息，确认能收到回复。
+
+### 桌面 QQ 离线时
+
+服务端检测的是桌面 QQ 账号是否在线。通常持续离线约 60 秒后，Phoeyain 会在清醒且空闲时尝试通过官方 QQBot 联系管理者。睡眠期间发生的离线会等醒来后再检查。每次连续离线最多尝试一次，恢复在线后重置。
+
+官方私聊只提供独立的联系渠道，不会代收原有 QQ 群或微信消息。仅微信断线不会触发上述提醒。如果服务端本身离线，这条通道也无法工作。
 
 ## 本地数据与权限
 
