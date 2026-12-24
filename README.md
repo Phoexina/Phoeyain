@@ -7,7 +7,7 @@ Phoeyain 是一个具有持续身份、情绪和记忆的陪伴 AI。服务端�
 | [server](server/README.md) | 对话服务、SQLite 存储和网页管理台 | Python 3.11+ 或 Docker |
 | [cli](cli/README.md) | 托盘界面、频道选择、消息网关和便携版构建 | Windows x64 |
 
-两端可以分开部署。通信协议分别在 `server/messaging/` 和 `cli/src/messaging/`，修改协议时请同时验证两端。在各自的项目目录使用独立的 Python 环境。
+两端可以分开部署。通信协议分别在 `server/src/messaging/` 和 `cli/src/messaging/`，修改协议时请同时验证两端。在各自的项目目录使用独立的 Python 环境。
 
 ## 快速开始
 
@@ -24,4 +24,4 @@ Phoeyain 是一个具有持续身份、情绪和记忆的陪伴 AI。服务端�
 
 ## 许可
 
-客户端的许可和第三方声明见 [cli/LICENSE](cli/LICENSE) 与 [cli/NOTICE](cli/NOTICE)。服务端保留 [MaiBot 模板声明](server/app/maibot_prompts/NOTICE) 和 [前端依赖声明](server/app/static/vendor/NOTICE.md)。各组件的许可仅适用于相应内容。
+客户端的许可和第三方声明见 [cli/LICENSE](cli/LICENSE) 与 [cli/NOTICE](cli/NOTICE)。服务端保留 [MaiBot 模板声明](server/src/app/prompts/maibot_prompts/NOTICE)。各组件的许可仅适用于相应内容。

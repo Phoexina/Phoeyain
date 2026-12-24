@@ -2,5 +2,4 @@
 *.png binary
 *.ico binary
 *.ps1 text eol=crlf
-server/app/static/vendor/** -text
 cli/src/bridge/vendor/** -text whitespace=cr-at-eol

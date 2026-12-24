@@ -1,9 +1,9 @@
 FROM python:3.12-slim
 WORKDIR /app
-COPY deploy/server/requirements.txt ./requirements.txt
+COPY refer/deploy/requirements.txt ./requirements.txt
 RUN pip install --no-cache-dir -r requirements.txt
-COPY app ./app
-COPY messaging ./messaging
+COPY src/ ./src/
+ENV PYTHONPATH=/app/src
 RUN mkdir -p /data
 ENV PHOEYAIN_DATA_DIR=/data
 EXPOSE 8710
