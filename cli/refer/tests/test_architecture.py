@@ -7,7 +7,7 @@ import sys
 import pytest
 
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2] / "src"
 
 
 @pytest.mark.parametrize("package, forbidden", [

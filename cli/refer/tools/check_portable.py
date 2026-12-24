@@ -10,8 +10,8 @@ import subprocess
 import sys
 import time
 
-ROOT=Path(__file__).resolve().parents[1]
-sys.path.insert(0,str(ROOT))
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT/'src'))
 from bridge.debug import request
 from ui.window import process_alive
 from websockets.asyncio.server import serve
@@ -106,9 +106,9 @@ async def check(executable,directory):
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser();parser.add_argument('--exe',type=Path,default=ROOT/'PhoeyainCli.exe')
-    parser.add_argument('--directory',type=Path,default=ROOT/'build/reports/portable-smoke/独立运行')
+    parser.add_argument('--directory',type=Path,default=ROOT/'refer/build/reports/portable-smoke/独立运行')
     args=parser.parse_args()
-    (ROOT/'build/reports').mkdir(parents=True,exist_ok=True)
-    (ROOT/'build/reports/portable-smoke-result.json').write_text('{"ok":false,"phase":"running"}',encoding='utf-8')
+    (ROOT/'refer/build/reports').mkdir(parents=True,exist_ok=True)
+    (ROOT/'refer/build/reports/portable-smoke-result.json').write_text('{"ok":false,"phase":"running"}',encoding='utf-8')
     result=asyncio.run(check(args.exe.resolve(),args.directory.resolve()))
-    (ROOT/'build/reports/portable-smoke-result.json').write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding='utf-8')
+    (ROOT/'refer/build/reports/portable-smoke-result.json').write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding='utf-8')

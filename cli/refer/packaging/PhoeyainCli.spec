@@ -4,7 +4,10 @@ import os
 import sysconfig
 from PyInstaller.utils.hooks import collect_submodules,copy_metadata
 
-root=Path(SPECPATH).parent
+project=Path(SPECPATH).parents[1]
+root=project/'src'
+import sys
+sys.path.insert(0, str(root))
 # The build host also has Poppler/ICU on PATH. Qt 6.12 uses Windows' ICU;
 # an unrelated unsuffixed icuuc.dll would shadow that system library.
 windows=Path(os.environ['WINDIR'])
@@ -14,7 +17,7 @@ datas=[(str(root/'bridge/wechat-profiles.json'),'bridge'),
        (str(root/'bridge/wechat_native.js'),'bridge'),
        (str(root/'bridge/vendor/NOTICE'),'bridge/vendor'),
        (str(root/'bridge/vendor/replica-LICENSE'),'bridge/vendor'),
-       (str(root/'LICENSE'),'licenses/phoeyaincli'),(str(root/'NOTICE'),'licenses/phoeyaincli')]
+       (str(project/'LICENSE'),'licenses/phoeyaincli'),(str(project/'NOTICE'),'licenses/phoeyaincli')]
 # This Python distribution patches SSLContext to load an adjacent public trust
 # resource. Preserve that trust behavior in frozen builds, including HTTP clients
 # that construct their HTTPS handler eagerly. Never collect private key material.

@@ -7,7 +7,7 @@ from PySide6.QtCore import QBuffer,QByteArray,QIODevice,Qt
 from PySide6.QtGui import QImage,QPainter
 
 
-ROOT=Path(__file__).resolve().parents[1]
+ROOT=Path(__file__).resolve().parents[2]/'src'
 ASSETS=ROOT/'ui/assets'
 SIZES=(16,20,24,32,40,48,64,96,128,256)
 

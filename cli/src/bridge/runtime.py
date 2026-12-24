@@ -17,14 +17,14 @@ _dll_lock=threading.RLock()
 
 def frozen():return bool(getattr(sys,'frozen',False))
 def installation_root():
-    if not frozen():return BUNDLE_ROOT
+    if not frozen():return BUNDLE_ROOT.parent
     launcher=os.environ.get('PHOEYAINCLI_LAUNCHER')
     if launcher and Path(launcher).is_file():return Path(launcher).resolve().parent
     return Path(sys.executable).resolve().parent
 
 
 def default_runtime_root():
-    if not frozen():return BUNDLE_ROOT
+    if not frozen():return BUNDLE_ROOT.parent
     key=hashlib.sha256(str(installation_root()).casefold().encode()).hexdigest()[:16]
     root=Path(os.environ.get('LOCALAPPDATA',Path.home()/'AppData/Local'))/'PhoeyainCli/state'/key
     root.mkdir(parents=True,exist_ok=True);return root
@@ -33,7 +33,7 @@ def default_runtime_root():
 def component_command(module,args):
     if module not in COMPONENTS:raise ValueError('Unsupported internal component')
     if frozen():return [sys.executable,'--component',module,*map(str,args)]
-    python=BUNDLE_ROOT/'.venv/Scripts/pythonw.exe'
+    python=installation_root()/'.venv/Scripts/pythonw.exe'
     if not python.exists():python=Path(sys.executable)
     return [str(python),'-m',module,*map(str,args)]
 
@@ -51,6 +51,8 @@ def cached_executable(runtime_root):
 def start_component(module,args,*,independent=False,runtime_root=None,**kwargs):
     env=dict(kwargs.pop('env',os.environ))
     if frozen() and independent:env['PYINSTALLER_RESET_ENVIRONMENT']='1'
+    if not frozen():
+        env['PYTHONPATH']=os.pathsep.join(filter(None,[str(BUNDLE_ROOT),env.get('PYTHONPATH')]))
     command=component_command(module,args)
     if frozen() and independent and runtime_root is not None:command[0]=str(cached_executable(runtime_root))
     return subprocess.Popen(command,env=env,**kwargs)

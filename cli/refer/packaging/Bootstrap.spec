@@ -8,4 +8,4 @@ a=Analysis([str(root/'packaging/bootstrap.py')],pathex=[],binaries=[],
     excludes=['PySide6','frida','cryptography','pytest','PIL','numpy'],noarchive=False)
 pyz=PYZ(a.pure)
 exe=EXE(pyz,a.scripts,a.binaries,a.datas,[],name='PhoeyainCli',debug=False,
-    strip=False,upx=False,console=False,icon=str(root/'ui/assets/app.ico'))
+    strip=False,upx=False,console=False,icon=str(root.parent/'src/ui/assets/app.ico'))

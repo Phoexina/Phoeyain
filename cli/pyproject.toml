@@ -19,6 +19,7 @@ build = ["PyInstaller==6.22.3"]
 phoeyaincli-debug = "bridge.debug:main"
 
 [tool.setuptools.packages.find]
+where = ["src"]
 include = ["bridge*", "messaging*", "ui*"]
 
 [tool.setuptools.package-data]
@@ -26,5 +27,5 @@ ui = ["theme.qss", "assets/*.svg", "assets/*.png", "assets/*.ico"]
 bridge = ["*.js", "wechat-profiles.json", "vendor/NOTICE", "vendor/replica-LICENSE"]
 
 [tool.pytest.ini_options]
-testpaths = ["tests"]
-pythonpath = ["."]
+testpaths = ["refer/tests"]
+pythonpath = ["src"]

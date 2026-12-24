@@ -23,12 +23,12 @@ Snow 的 webui.json 保存密码哈希，不能用于免密登录。onebot_<QQ�
 ## 构建和验证
 
 ```powershell
-pwsh -File tools/setup.ps1
-pwsh -File packaging/build.ps1
-.venv/Scripts/python.exe tools/check_portable.py
+pwsh -File refer/tools/setup.ps1
+pwsh -File refer/packaging/build.ps1
+.venv/Scripts/python.exe refer/tools/check_portable.py
 ```
 
-唯一正式输出是项目根目录的 EXE，中间文件和校验报告都在 build/。构建不带入 SnowLuma、Weixin.dll、数据库或个人配置。资源清单保留版本守卫和授权文件。
+唯一正式输出是项目根目录的 EXE，中间文件和校验报告都在 refer/build/。构建不带入 SnowLuma、Weixin.dll、数据库或个人配置。资源清单保留版本守卫和授权文件。
 
 --self-check 报告.json 只检查依赖，不挂接客户端。便携测试使用假服务端，不接触真实账号。
 

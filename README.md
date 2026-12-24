@@ -7,12 +7,12 @@ Phoeyain 是一个具有持续身份、情绪和记忆的陪伴 AI。服务端�
 | [server](server/README.md) | 对话服务、SQLite 存储和网页管理台 | Python 3.11+ 或 Docker |
 | [cli](cli/README.md) | 托盘界面、频道选择、消息网关和便携版构建 | Windows x64 |
 
-两端可以分开部署。各自的 `messaging/` 提供通信协议，修改协议时请同时验证两端。在各自的项目目录使用独立的 Python 环境。
+两端可以分开部署。通信协议分别在 `server/messaging/` 和 `cli/src/messaging/`，修改协议时请同时验证两端。在各自的项目目录使用独立的 Python 环境。
 
 ## 快速开始
 
 1. 按[服务端说明](server/README.md)配置模型和令牌，启动服务。管理台默认在 http://127.0.0.1:8710/ 。
-2. 在 Windows 上进入 `cli`，使用 PowerShell 执行 `./tools/setup.ps1 -Portable`，运行生成的 `PhoeyainCli.exe`。
+2. 在 Windows 上进入 `cli`，使用 PowerShell 执行 `./refer/tools/setup.ps1 -Portable`，运行生成的 `PhoeyainCli.exe`。
 3. 如果服务端在同一台电脑，客户端地址填 `ws://127.0.0.1:8710`。填入频道访问令牌，选择自己的账号和允许接入的频道。跨机器连接请使用加密隧道或 WSS。
 4. 在管理台检查连接状态和各频道权限。先用专门的测试频道验证收发。
 

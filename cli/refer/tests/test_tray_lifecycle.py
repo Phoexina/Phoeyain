@@ -10,7 +10,7 @@ from websockets.asyncio.server import serve
 from bridge.debug import request
 from ui.window import process_alive
 
-ROOT=Path(__file__).resolve().parents[1]
+ROOT=Path(__file__).resolve().parents[2]
 UI_EXE=Path(os.environ.get('PHOEYAIN_UI_EXE',ROOT/'PhoeyainCli.exe'))
 
 
@@ -47,7 +47,7 @@ def test_native_ui_debug_and_lifecycle_with_isolated_fake_server(tmp_path):
                 assert duplicate.returncode==0
                 assert (await call('ping'))['result']['ui_pid']==ping['result']['ui_pid']
                 original_pid=state['result']['worker']['pid']
-                duplicate_worker=subprocess.Popen([sys.executable,'-m','bridge.tray_worker','--config',str(config)],cwd=ROOT,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
+                duplicate_worker=subprocess.Popen([sys.executable,'-m','bridge.tray_worker','--config',str(config)],cwd=ROOT/'src',creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
                 await asyncio.wait_for(asyncio.to_thread(duplicate_worker.wait),5)
                 assert duplicate_worker.returncode==1
                 assert (await call('status'))['result']['worker']['pid']==original_pid

@@ -1,6 +1,6 @@
 param([switch]$Start)
 $ErrorActionPreference='Stop'
-$projectDir=Split-Path -Parent $PSScriptRoot
+$projectDir=Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 $exe=Join-Path $projectDir 'PhoeyainCli.exe'
 if (-not (Test-Path -LiteralPath $exe)) {throw '请先运行 setup.ps1。'}
 $user=[Security.Principal.WindowsIdentity]::GetCurrent().Name

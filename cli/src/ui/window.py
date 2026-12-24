@@ -700,7 +700,7 @@ class Window(CompactLayout,QMainWindow):
         if method=='ui.view':return self.show_page(params.get('page'))
         if method=='ui.snapshot':return self.widget_state(self)
         if method=='ui.render':
-            directory=(self.root if frozen() else APP_ROOT)/'artifacts';directory.mkdir(exist_ok=True);path=directory/'ui-preview.png'
+            directory=(self.root if frozen() else installation_root())/'artifacts';directory.mkdir(exist_ok=True);path=directory/'ui-preview.png'
             revealed=[f for f in self.settings_editor.fields.values() if isinstance(f,QLineEdit) and f.property('secret') and f.echoMode()==QLineEdit.EchoMode.Normal]
             try:
                 for field in revealed:field.setEchoMode(QLineEdit.EchoMode.Password)
